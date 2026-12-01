@@ -20,11 +20,13 @@ class CompanySetting extends Model
         'default_currency',
         'default_tax_rate',
         'next_invoice_number',
+        'bank_accounts',
     ];
 
     protected function casts(): array
     {
         return [
+            'bank_accounts' => 'array',
             'default_tax_rate' => 'decimal:2',
             'next_invoice_number' => 'integer',
         ];

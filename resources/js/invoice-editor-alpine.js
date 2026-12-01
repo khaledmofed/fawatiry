@@ -8,6 +8,7 @@ export function registerInvoiceEditor(Alpine) {
         clients: [],
         templates: [],
         company: {},
+        bankFields: {},
         items: [],
         document: { version: 2, meta: {}, custom: {}, stamps: [] },
         invoice: {},
@@ -49,6 +50,7 @@ export function registerInvoiceEditor(Alpine) {
             this.clients = p.clients || [];
             this.templates = p.templates || [];
             this.company = { ...p.company };
+            this.bankFields = p.bankFields || {};
             this.items = JSON.parse(JSON.stringify(p.items || []));
             const rawDoc = p.document || {};
             const stamps = Array.isArray(rawDoc.stamps)
@@ -186,6 +188,27 @@ export function registerInvoiceEditor(Alpine) {
             this.document.meta = { ...this.document.meta, zoom: this.zoom };
             this.applyZoomCss();
             this.queueDesignSave();
+        },
+
+        bankAccounts() {
+            return Array.isArray(this.company.bank_accounts)
+                ? this.company.bank_accounts
+                : [];
+        },
+
+        /** Bank rows that at least one account fills in: [{ key, label }]. */
+        bankRows() {
+            const accounts = this.bankAccounts();
+            return Object.entries(this.bankFields)
+                .filter(([key]) => accounts.some((a) => (a[key] || "") !== ""))
+                .map(([key, label]) => ({ key, label }));
+        },
+
+        showBank() {
+            return (
+                this.document.custom?.show_bank !== false &&
+                this.bankAccounts().length > 0
+            );
         },
 
         queueMetaSave() {

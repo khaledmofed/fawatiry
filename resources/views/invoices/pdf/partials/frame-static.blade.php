@@ -38,8 +38,8 @@
                     @endif
                 </td>
                 <td style="vertical-align:top; padding:4px 8px 4px 0;">
-                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider" style="{{ $hasHeroBar ? 'opacity:0.7; color:inherit;' : '' }} {{ $heroDark && !$hasHeroBar ? '' : '' }}">{{ __('Invoice') }}</p>
-                    <h1 class="{{ $t['title'] }}" @if($hasHeroBar) style="color:inherit;" @endif>{{ __('Invoice') }}</h1>
+                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider" style="{{ $hasHeroBar ? 'opacity:0.7; color:inherit;' : '' }} {{ $heroDark && !$hasHeroBar ? '' : '' }}">{{ \App\Support\InvoicePdfAssets::pdfPlain(($custom['eyebrow'] ?? '') ?: __('Invoice')) }}</p>
+                    <h1 class="{{ $t['title'] }}" @if($hasHeroBar) style="color:inherit;" @endif>{{ \App\Support\InvoicePdfAssets::pdfPlain(($custom['title'] ?? '') ?: __('Invoice')) }}</h1>
                 </td>
                 <td style="vertical-align:top; text-align:{{ $outerEnd }}; white-space:nowrap; padding:4px 0 4px 8px; {{ $hasHeroBar ? 'color:inherit;' : '' }}">
                     <p class="text-sm" style="opacity:0.8;">#<span class="font-mono font-semibold">{{ e($invoice->invoice_number) }}</span></p>
@@ -209,6 +209,36 @@
         <div style="margin-top:12px;">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Terms') }}</p>
             <div class="whitespace-pre-line text-sm" style="padding:4px 0;">{{ \App\Support\InvoicePdfAssets::pdfPlain($invoice->terms) }}</div>
+        </div>
+    @endif
+
+    {{-- ═════════════════════════════════════ BANK DETAILS ═════════════════════════════════════ --}}
+    @php
+        $bankAccounts = \App\Support\BankDetails::clean($company['bank_accounts'] ?? []);
+        $bankRows = \App\Support\BankDetails::usedFields($bankAccounts);
+        $bankHasTitles = collect($bankAccounts)->contains(fn ($a) => $a['label'] !== '');
+    @endphp
+    @if(($custom['show_bank'] ?? true) !== false && count($bankAccounts) > 0)
+        <div style="margin-top:12px; page-break-inside:avoid;">
+            <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bank details for payment') }}</p>
+            <table width="100%" style="border-collapse:collapse; font-size:0.72rem; border:1px solid rgba(0,0,0,0.12);">
+                @if($bankHasTitles)
+                    <tr style="border-bottom:1px solid rgba(0,0,0,0.12);">
+                        <td style="padding:5px 10px;"></td>
+                        @foreach($bankAccounts as $account)
+                            <td style="padding:5px 10px; text-align:{{ $cellLabel }}; font-weight:700;">{{ \App\Support\InvoicePdfAssets::pdfPlain($account['label']) }}</td>
+                        @endforeach
+                    </tr>
+                @endif
+                @foreach($bankRows as $key => $label)
+                    <tr style="border-bottom:1px solid rgba(0,0,0,0.06);">
+                        <td style="padding:3px 10px; text-align:{{ $cellLabel }}; white-space:nowrap; opacity:0.7; font-weight:500; width:1%;">{{ $label }}</td>
+                        @foreach($bankAccounts as $account)
+                            <td style="padding:3px 10px; text-align:{{ $cellLabel }}; font-weight:600;">{{ \App\Support\InvoicePdfAssets::pdfPlain($account[$key]) }}</td>
+                        @endforeach
+                    </tr>
+                @endforeach
+            </table>
         </div>
     @endif
 

@@ -35,7 +35,13 @@ class InvoiceLayoutDocument
     {
         $slug = self::resolvePreviewSlug($slug);
 
-        return match ($slug) {
+        $titles = [
+            'eyebrow' => __('Invoice'),
+            'title' => __('Invoice'),
+            'show_bank' => true,
+        ];
+
+        return $titles + match ($slug) {
             'luxury-black-gold' => [
                 'thank_you' => __('Thank you for your valued business.'),
                 'legal_footer' => __('Registered company · All amounts exclude local statutory adjustments unless stated.'),

@@ -24,6 +24,9 @@ class UpdateCompanySettingsRequest extends FormRequest
             'logo' => ['nullable', 'image', 'max:4096'],
             'signature' => ['nullable', 'image', 'max:4096'],
             'stamp' => ['nullable', 'image', 'max:4096'],
+            'bank_accounts' => ['nullable', 'array', 'max:'.\App\Support\BankDetails::MAX_ACCOUNTS],
+            'bank_accounts.*' => ['array'],
+            'bank_accounts.*.*' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

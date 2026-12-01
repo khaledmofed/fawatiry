@@ -156,6 +156,25 @@
                     <div class="rounded-clay bg-slate-50 px-3 py-2 text-xs text-clay-muted">
                         {{ __('Number') }}: <span class="font-mono font-semibold text-clay-ink" x-text="invoice.number"></span>
                     </div>
+                    <datalist id="invoice-title-suggestions">
+                        <option value="Invoice"></option>
+                        <option value="Commercial Invoice"></option>
+                        <option value="Proforma Invoice"></option>
+                    </datalist>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Small label (above title)') }}</label>
+                        <input type="text" list="invoice-title-suggestions" maxlength="120"
+                            x-model="document.custom.eyebrow" @input="queueDesignSave()"
+                            class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm"
+                            placeholder="Invoice" />
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Main title') }}</label>
+                        <input type="text" list="invoice-title-suggestions" maxlength="120"
+                            x-model="document.custom.title" @input="queueDesignSave()"
+                            class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm"
+                            placeholder="Invoice" />
+                    </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Issue date') }}</label>
                         <input type="date" x-model="invoice.invoice_date" @change="queueMetaSave()"
@@ -335,6 +354,22 @@
                         <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Terms & Conditions') }}</label>
                         <textarea x-model="invoice.terms" rows="2" @input="queueMetaSave()"
                             class="block w-full resize-y rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm"></textarea>
+                    </div>
+                    <div class="rounded-clay border border-clay-hairline bg-slate-50 px-3 py-2">
+                        <label class="flex items-center gap-2 text-sm font-medium text-clay-ink">
+                            <input type="checkbox" class="rounded border-clay-hairline"
+                                :checked="document.custom.show_bank !== false"
+                                @change="document.custom.show_bank = $event.target.checked; queueDesignSave()" />
+                            {{ __('Show bank details for payment') }}
+                        </label>
+                        <p class="mt-1 text-[11px] leading-snug text-clay-muted" x-show="bankAccounts().length === 0">
+                            {{ __('No bank accounts yet.') }}
+                            <a :href="company.settings_url" class="font-semibold text-teal-700 underline">{{ __('Add them in Settings') }}</a>
+                        </p>
+                        <p class="mt-1 text-[11px] leading-snug text-clay-muted" x-show="bankAccounts().length > 0">
+                            {{ __('Bank accounts are managed in Settings.') }}
+                            <a :href="company.settings_url" class="font-semibold text-teal-700 underline">{{ __('Edit') }}</a>
+                        </p>
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Thank you message') }}</label>

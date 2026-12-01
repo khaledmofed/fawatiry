@@ -63,6 +63,59 @@
                     @endif
                 </div>
             </div>
+            @php
+                $bankFields = \App\Support\BankDetails::fields();
+                $bankAccounts = old('bank_accounts', $settings->bank_accounts ?? []);
+                $bankAccounts = is_array($bankAccounts) ? array_values($bankAccounts) : [];
+            @endphp
+            <div
+                class="space-y-4 border-t border-clay-hairline pt-6"
+                x-data="{
+                    accounts: @js($bankAccounts),
+                    max: {{ \App\Support\BankDetails::MAX_ACCOUNTS }},
+                    add() { if (this.accounts.length < this.max) this.accounts.push({}); },
+                    remove(i) { this.accounts.splice(i, 1); },
+                }"
+            >
+                <div class="flex items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-semibold text-clay-ink">{{ __('Bank details for payment') }}</h3>
+                        <p class="text-xs text-clay-muted">{{ __('Shown at the bottom of every invoice. Leave a field empty to hide it. Add a second account for another currency (e.g. GBP and EUR).') }}</p>
+                    </div>
+                    <button type="button" @click="add()" x-show="accounts.length < max"
+                        class="shrink-0 rounded-clay border border-clay-hairline bg-white px-3 py-1.5 text-xs font-semibold text-clay-ink hover:bg-slate-50">
+                        + {{ __('Add bank account') }}
+                    </button>
+                </div>
+
+                <template x-if="accounts.length === 0">
+                    <p class="rounded-clay bg-slate-50 px-4 py-3 text-sm text-clay-muted">{{ __('No bank accounts yet.') }}</p>
+                </template>
+
+                <template x-for="(account, i) in accounts" :key="i">
+                    <div class="rounded-clay-lg border border-clay-hairline p-4">
+                        <div class="mb-3 flex items-center justify-between gap-3">
+                            <span class="text-sm font-semibold text-clay-ink" x-text="'{{ __('Account') }} ' + (i + 1)"></span>
+                            <button type="button" @click="remove(i)" class="text-xs font-semibold text-red-600 hover:underline">{{ __('Remove') }}</button>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Account title (optional, e.g. STERLING ACCOUNT - £GBP)') }}</label>
+                                <input type="text" maxlength="255" :name="`bank_accounts[${i}][label]`" x-model="account.label"
+                                    class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm" />
+                            </div>
+                            @foreach ($bankFields as $key => $label)
+                                <div>
+                                    <label class="mb-1 block text-xs font-medium text-clay-muted">{{ $label }}</label>
+                                    <input type="text" maxlength="255" :name="`bank_accounts[${i}][{{ $key }}]`" x-model="account.{{ $key }}"
+                                        class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm" />
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </template>
+                <x-input-error :messages="$errors->get('bank_accounts')" class="mt-2" />
+            </div>
             <div class="flex justify-end">
                 <x-primary-button>{{ __('Save settings') }}</x-primary-button>
             </div>

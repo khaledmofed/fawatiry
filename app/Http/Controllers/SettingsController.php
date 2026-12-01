@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UpdateCompanySettingsRequest;
 use App\Services\CompanySettingsService;
+use App\Support\BankDetails;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -31,6 +32,7 @@ class SettingsController extends Controller
             'default_currency',
             'default_tax_rate',
         ]);
+        $data['bank_accounts'] = BankDetails::clean($request->validated('bank_accounts'));
         $this->companySettingsService->update(
             $data,
             $request->file('logo'),

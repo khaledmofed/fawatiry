@@ -41,8 +41,8 @@
                     <input type="file" x-ref="logoFile" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadLogoFile($event)" />
                 </div>
                 <div class="min-w-0">
-                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider {{ $heroDark ? 'text-white/70' : $t['sectionTitle'] }}">{{ __('Invoice') }}</p>
-                    <h1 class="{{ $t['title'] }}" x-text="strings.invoice"></h1>
+                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider {{ $heroDark ? 'text-white/70' : $t['sectionTitle'] }}" x-text="document.custom.eyebrow || strings.invoice"></p>
+                    <h1 class="{{ $t['title'] }}" x-text="document.custom.title || strings.invoice"></h1>
                     <p class="mt-1 text-[10px] opacity-70 {{ $heroDark ? 'text-white/60' : 'text-slate-500' }}" x-text="strings.logoHint"></p>
                 </div>
             </div>

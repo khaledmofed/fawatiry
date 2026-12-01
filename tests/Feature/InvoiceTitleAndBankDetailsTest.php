@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\InvoiceStatus;
+use App\Models\CompanySetting;
+use App\Models\Invoice;
+use App\Models\User;
+use App\Support\InvoiceLayoutDocument;
+use App\Support\InvoicePreviewThemes;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class InvoiceTitleAndBankDetailsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function makeInvoice(): Invoice
+    {
+        return Invoice::query()->create([
+            'invoice_number' => '1001',
+            'status' => InvoiceStatus::Draft->value,
+            'invoice_date' => now()->toDateString(),
+            'currency' => 'GBP',
+            'tax_total' => 0,
+            'discount_total' => 0,
+            'shipping_total' => 0,
+            'subtotal' => 0,
+            'total' => 0,
+            'direction' => 'ltr',
+        ]);
+    }
+
+    private function renderPdfHtml(Invoice $invoice): string
+    {
+        $invoice->load(['items', 'client', 'design', 'template']);
+        $settings = CompanySetting::current();
+        $document = InvoiceLayoutDocument::normalize($invoice->design?->document_json, $invoice);
+        $theme = InvoicePreviewThemes::for('clean-white');
+
+        return view('invoices.pdf.partials.frame-static', [
+            'invoice' => $invoice,
+            'document' => $document,
+            'theme' => $theme,
+            'themeSlug' => 'clean-white',
+            'logoDataUri' => null,
+            'company' => [
+                'name' => $settings->company_name,
+                'bank_accounts' => $settings->bank_accounts ?? [],
+            ],
+            'statusBadgeClasses' => '',
+            'statusLabel' => 'Draft',
+        ])->render();
+    }
+
+    public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->put(route('settings.update'), [
+                'company_name' => 'ABC Exports',
+                'default_currency' => 'GBP',
+                'bank_accounts' => [
+                    ['label' => 'STERLING ACCOUNT - £GBP', 'bank' => 'Danske Bank', 'iban' => 'GB94DABA95079730000833', 'swift' => 'DABAGB2B'],
+                    ['label' => '', 'bank' => '', 'iban' => ''],
+                ],
+            ])
+            ->assertRedirect(route('settings.edit'));
+
+        $accounts = CompanySetting::current()->bank_accounts;
+        $this->assertCount(1, $accounts);
+        $this->assertSame('DABAGB2B', $accounts[0]['swift']);
+
+        $this->get(route('settings.edit'))->assertOk()->assertSee('DABAGB2B');
+    }
+
+    public function test_pdf_shows_custom_titles_and_bank_details(): void
+    {
+        CompanySetting::current()->update(['bank_accounts' => [
+            ['label' => 'EURO ACCOUNT', 'bank' => 'Barclays Bank PLC', 'iban' => '445515490', 'swift' => 'CMFGUS33'],
+        ]]);
+        $invoice = $this->makeInvoice();
+        $doc = InvoiceLayoutDocument::normalize(null, $invoice);
+        $doc['custom']['eyebrow'] = 'Invoice';
+        $doc['custom']['title'] = 'Proforma Invoice';
+
+        $this->actingAs(User::factory()->create())
+            ->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])
+            ->assertOk();
+
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertStringContainsString('Proforma Invoice', $html);
+        $this->assertStringContainsString('Barclays Bank PLC', $html);
+        $this->assertStringContainsString('CMFGUS33', $html);
+        $this->assertStringNotContainsString('Sort Code', $html); // unused rows are hidden
+    }
+
+    public function test_bank_details_can_be_hidden_per_invoice(): void
+    {
+        CompanySetting::current()->update(['bank_accounts' => [['bank' => 'Barclays Bank PLC']]]);
+        $invoice = $this->makeInvoice();
+        $doc = InvoiceLayoutDocument::normalize(null, $invoice);
+        $doc['custom']['show_bank'] = false;
+
+        $this->actingAs(User::factory()->create())
+            ->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])
+            ->assertOk();
+
+        $this->assertStringNotContainsString('Barclays Bank PLC', $this->renderPdfHtml($invoice->fresh()));
+    }
+
+    public function test_editor_page_renders(): void
+    {
+        CompanySetting::current()->update(['bank_accounts' => [['bank' => 'Barclays Bank PLC']]]);
+        $invoice = $this->makeInvoice();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('invoices.editor', $invoice))
+            ->assertOk()
+            ->assertSee('Proforma Invoice')
+            ->assertSee('Barclays Bank PLC');
+    }
+}

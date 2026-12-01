@@ -64,6 +64,7 @@ class InvoicePdfController extends Controller
                 'phone'       => (string) ($settings->phone      ?? ''),
                 'email'       => (string) ($settings->email      ?? ''),
                 'vat_number'  => (string) ($settings->vat_number ?? ''),
+                'bank_accounts' => $settings->bank_accounts ?? [],
             ],
             'statusBadgeClasses' => InvoicePdfAssets::statusBadgeClasses($theme, $invoice->status),
             'statusLabel'        => $status->label(),

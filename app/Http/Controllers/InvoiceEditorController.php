@@ -17,6 +17,7 @@ use App\Models\Product;
 use App\Services\CompanySettingsService;
 use App\Services\InvoiceCalculationService;
 use App\Services\InvoiceDesignService;
+use App\Support\BankDetails;
 use App\Support\InvoiceLayoutDocument;
 use App\Support\InvoicePreviewThemes;
 use App\Support\PublicStorage;
@@ -103,7 +104,9 @@ class InvoiceEditorController extends Controller
                 'vat_number' => $settings->vat_number,
                 'logo_url' => $logoUrl,
                 'settings_url' => route('settings.edit'),
+                'bank_accounts' => BankDetails::clean($settings->bank_accounts),
             ],
+            'bankFields' => BankDetails::fields(),
             'client' => $invoice->client ? [
                 'id' => $invoice->client->id,
                 'name' => $invoice->client->name,

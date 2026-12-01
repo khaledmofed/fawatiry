@@ -32,8 +32,8 @@
                     <input type="file" x-ref="logoFile" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadLogoFile($event)" />
                 </div>
                 <div class="min-w-0">
-                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider {{ $heroDark ? 'text-white/70' : $t['sectionTitle'] }}">{{ __('Invoice') }}</p>
-                    <h1 class="{{ $t['title'] }}" x-text="strings.invoice"></h1>
+                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider {{ $heroDark ? 'text-white/70' : $t['sectionTitle'] }}" x-text="document.custom.eyebrow || strings.invoice"></p>
+                    <h1 class="{{ $t['title'] }}" x-text="document.custom.title || strings.invoice"></h1>
                 </div>
             </div>
             <div class="text-start sm:text-end {{ $heroDark ? 'text-white' : '' }}">
@@ -156,6 +156,33 @@
     <div class="mt-6" x-show="invoice.terms">
         <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Terms') }}</p>
         <p class="whitespace-pre-line text-sm" x-text="invoice.terms"></p>
+    </div>
+
+    {{-- BANK DETAILS --}}
+    <div class="mt-6" x-show="showBank()">
+        <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bank details for payment') }}</p>
+        <div class="overflow-x-auto rounded-lg border border-black/10">
+            <table class="w-full border-collapse text-xs">
+                <thead x-show="bankAccounts().some(a => a.label)">
+                    <tr class="border-b border-black/10">
+                        <th class="px-3 py-1.5"></th>
+                        <template x-for="(account, ai) in bankAccounts()" :key="'h' + ai">
+                            <th class="px-3 py-1.5 text-start font-semibold" x-text="account.label"></th>
+                        </template>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template x-for="row in bankRows()" :key="row.key">
+                        <tr class="border-b border-black/5 last:border-b-0">
+                            <td class="whitespace-nowrap px-3 py-1 font-medium opacity-70" x-text="row.label"></td>
+                            <template x-for="(account, ai) in bankAccounts()" :key="row.key + ai">
+                                <td class="px-3 py-1 font-semibold" x-text="account[row.key] || ''"></td>
+                            </template>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     {{-- SIGNATURE + THANK YOU --}}
