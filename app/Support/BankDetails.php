@@ -18,13 +18,13 @@ class BankDetails
     public static function fields(): array
     {
         return [
-            'bank' => __('Bank'),
-            'address' => __('Address'),
+            'bank' => __('Bank Name'),
+            'address' => __('Bank Address'),
             'sort_code' => __('Sort Code'),
-            'account_no' => __('Account No'),
-            'account_name' => __('Acc Name'),
-            'iban' => __('IBAN Code'),
-            'swift' => __('SWIFT'),
+            'account_no' => __('Account Number'),
+            'account_name' => __('Account Name'),
+            'iban' => __('IBAN'),
+            'swift' => __('SWIFT Code'),
         ];
     }
 

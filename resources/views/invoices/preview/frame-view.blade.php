@@ -178,8 +178,8 @@
             <div class="grid grid-cols-2">
                 <template x-for="row in bankRows()" :key="'one-' + row.key">
                     <div class="flex min-w-0 gap-2 border-b border-black/5 px-3 py-1">
-                        <span class="w-20 shrink-0 font-medium opacity-70" x-text="row.label"></span>
-                        <span class="min-w-0 break-all font-semibold" x-text="bankAccounts()[0]?.[row.key] || ''"></span>
+                        <span class="w-28 shrink-0 whitespace-nowrap font-medium opacity-70" x-text="row.label"></span>
+                        <span class="min-w-0 break-words font-semibold" style="overflow-wrap:anywhere;" x-text="bankAccounts()[0]?.[row.key] || ''"></span>
                     </div>
                 </template>
             </div>

@@ -278,11 +278,11 @@
                     @foreach(array_chunk($bankRows, 2, true) as $pair)
                         <tr style="border-bottom:1px solid rgba(0,0,0,0.06);">
                             @foreach($pair as $key => $label)
-                                <td style="width:14%; padding:3px 6px 3px 10px; text-align:{{ $cellLabel }}; white-space:nowrap; opacity:0.7; font-weight:500;">{{ $label }}</td>
-                                <td style="width:36%; padding:3px 10px 3px 4px; text-align:{{ $cellLabel }}; font-weight:600; word-break:break-all;">{{ \App\Support\InvoicePdfAssets::pdfPlain($only[$key]) }}</td>
+                                <td style="width:18%; padding:3px 6px 3px 10px; text-align:{{ $cellLabel }}; white-space:nowrap; opacity:0.7; font-weight:500;">{{ $label }}</td>
+                                <td style="width:32%; padding:3px 10px 3px 4px; text-align:{{ $cellLabel }}; font-weight:600; overflow-wrap:anywhere;">{{ \App\Support\InvoicePdfAssets::pdfPlain($only[$key]) }}</td>
                             @endforeach
                             @if(count($pair) === 1)
-                                <td style="width:14%;"></td><td style="width:36%;"></td>
+                                <td style="width:18%;"></td><td style="width:32%;"></td>
                             @endif
                         </tr>
                     @endforeach
