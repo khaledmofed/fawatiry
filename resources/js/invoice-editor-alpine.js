@@ -889,6 +889,12 @@ export function registerInvoiceEditor(Alpine) {
             this.queueMetaSave();
         },
 
+        /** Height (px) of the seller/buyer stamp area, 40–220, default 112. */
+        partyStampSize(side) {
+            const v = Number(this.document?.custom?.[side + "_stamp_size"]);
+            return Number.isFinite(v) && v > 0 ? Math.max(40, Math.min(220, v)) : 112;
+        },
+
         partyName(side) {
             if (side === "seller") {
                 return this.company.name || "";

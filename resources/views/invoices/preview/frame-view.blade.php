@@ -230,9 +230,11 @@
             <div class="min-w-0">
                 <p class="{{ $t['sectionTitle'] }} mb-1" x-text="document.custom[side + '_label']"></p>
                 <p class="truncate text-sm font-semibold" x-text="partyName(side)"></p>
-                <div class="mt-2 flex h-28 items-end gap-2">
+                <div class="mt-2 flex items-end gap-2 overflow-hidden"
+                    :style="'height:' + Math.max(partyStampSize('seller'), partyStampSize('buyer')) + 'px'">
                     <template x-for="src in partyImages(side)" :key="src">
-                        <img :src="src" alt="" class="max-h-28 max-w-[48%] object-contain" />
+                        <img :src="src" alt="" class="w-auto object-contain"
+                            :style="'height:' + partyStampSize(side) + 'px; object-position:bottom; max-width:' + (partyImages(side).length > 1 ? '48%' : '100%')" />
                     </template>
                 </div>
                 <div class="mt-1 border-t border-current pt-1 text-[11px] opacity-60" x-text="document.custom.signature_label"></div>

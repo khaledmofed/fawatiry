@@ -500,6 +500,15 @@
                                     <img :src="src" alt="" class="h-12 w-auto rounded border border-clay-hairline bg-white object-contain p-0.5" />
                                 </template>
                             </div>
+                            <div>
+                                <div class="mb-1 flex items-center justify-between text-xs font-medium text-clay-muted">
+                                    <span>{{ __('Stamp size') }}</span>
+                                    <span class="tabular-nums" x-text="partyStampSize(side) + ' px'"></span>
+                                </div>
+                                <input type="range" min="40" max="220" step="2" class="w-full"
+                                    :value="partyStampSize(side)"
+                                    @input="document.custom[side + '_stamp_size'] = +$event.target.value; queueDesignSave()" />
+                            </div>
                             <div class="flex flex-wrap gap-2">
                                 <label class="cursor-pointer rounded-clay bg-clay-ink px-3 py-1.5 text-xs font-semibold text-white">
                                     {{ __('Upload stamp / signature') }}

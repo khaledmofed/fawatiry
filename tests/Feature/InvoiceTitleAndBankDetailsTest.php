@@ -109,6 +109,21 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
             ->assertJsonPath('invoice.total', 220);
     }
 
+    public function test_party_stamp_size_is_saved_clamped_and_rendered(): void
+    {
+        $this->assertSame(112, InvoiceLayoutDocument::partyStampSize([], 'seller'));
+        $this->assertSame(220, InvoiceLayoutDocument::partyStampSize(['seller_stamp_size' => 999], 'seller'));
+        $this->assertSame(40, InvoiceLayoutDocument::partyStampSize(['buyer_stamp_size' => 5], 'buyer'));
+
+        $invoice = $this->makeInvoice();
+        $this->actingAs(User::factory()->create());
+        $doc = InvoiceLayoutDocument::normalize(null, $invoice);
+        $doc['custom']['seller_stamp_size'] = 180;
+        $this->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])->assertOk();
+
+        $this->assertStringContainsString('height:180px', $this->renderPdfHtml($invoice->fresh()));
+    }
+
     public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void
     {
         $this->actingAs(User::factory()->create())

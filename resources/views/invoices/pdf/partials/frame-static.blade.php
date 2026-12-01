@@ -361,9 +361,13 @@
                     <td style="width:50%; vertical-align:top; padding:0; {{ $loop->first ? 'padding-inline-end' : 'padding-inline-start' }}:20px;">
                         <p class="{{ $t['sectionTitle'] }}" style="margin:0 0 4px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom[$side.'_label'] ?? '') }}</p>
                         <p class="text-sm" style="margin:0; font-weight:600;">{{ \App\Support\InvoicePdfAssets::pdfPlain($party['name']) }}</p>
-                        <div style="height:112px; margin-top:6px; display:flex; align-items:flex-end; gap:6px; overflow:hidden;">
+                        @php
+                            $sz = \App\Support\InvoiceLayoutDocument::partyStampSize($custom, $side);
+                            $boxH = max(\App\Support\InvoiceLayoutDocument::partyStampSize($custom, 'seller'), \App\Support\InvoiceLayoutDocument::partyStampSize($custom, 'buyer'));
+                        @endphp
+                        <div style="height:{{ $boxH }}px; margin-top:6px; display:flex; align-items:flex-end; gap:6px; overflow:hidden;">
                             @foreach($party['images'] as $src)
-                                <img src="{{ $src }}" alt="" style="max-height:110px; max-width:48%; width:auto; height:auto; object-fit:contain;" />
+                                <img src="{{ $src }}" alt="" style="height:{{ $sz }}px; width:auto; max-width:{{ count($party['images']) > 1 ? '48%' : '100%' }}; object-fit:contain; object-position:bottom;" />
                             @endforeach
                         </div>
                         <div style="border-top:1px solid currentColor; opacity:0.6; padding-top:3px; font-size:11px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['signature_label'] ?? '') }}</div>

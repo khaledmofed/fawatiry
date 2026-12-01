@@ -28,6 +28,20 @@ class InvoiceLayoutDocument
         return InvoicePreviewThemes::has($s) ? $s : 'clean-white';
     }
 
+    public const PARTY_STAMP_SIZE_DEFAULT = 112;
+
+    /**
+     * Height (px) of the seller/buyer stamp area — mirrors partyStampSize() in invoice-editor-alpine.js.
+     *
+     * @param  array<string, mixed>  $custom
+     */
+    public static function partyStampSize(array $custom, string $side): int
+    {
+        $v = $custom[$side.'_stamp_size'] ?? null;
+
+        return is_numeric($v) ? (int) max(40, min(220, (float) $v)) : self::PARTY_STAMP_SIZE_DEFAULT;
+    }
+
     /**
      * @return array<string, string>
      */
