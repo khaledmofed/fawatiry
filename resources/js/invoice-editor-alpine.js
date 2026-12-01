@@ -34,6 +34,7 @@ export function registerInvoiceEditor(Alpine) {
             client: true,
             items: true,
             notes: false,
+            parties: false,
             stamps: false,
         },
 
@@ -755,6 +756,86 @@ export function registerInvoiceEditor(Alpine) {
             s.width_pct = 22;
             s.rotation = -8;
             this.queueDesignSave();
+        },
+
+        /** Status <select> value: "" when the status is hidden on the invoice. */
+        statusSelectValue() {
+            return this.document.custom?.show_status === false
+                ? ""
+                : this.invoice.status;
+        },
+
+        onStatusSelect(value) {
+            if (value === "") {
+                this.document.custom.show_status = false;
+                this.queueDesignSave();
+                return;
+            }
+            const wasHidden = this.document.custom.show_status === false;
+            this.document.custom.show_status = true;
+            this.invoice.status = value;
+            if (wasHidden) {
+                this.queueDesignSave();
+            }
+            this.queueMetaSave();
+        },
+
+        partyName(side) {
+            if (side === "seller") {
+                return this.company.name || "";
+            }
+            return this.client ? this.client.company || this.client.name || "" : "";
+        },
+
+        /** Images shown in the seller/buyer box: the invoice's own upload, else (seller only) the company stamp + signature from Settings. */
+        partyImages(side) {
+            const own = this.document.custom?.[`${side}_stamp`];
+            if (own) {
+                return [this.publicStorageUrl(own)];
+            }
+            if (side === "seller") {
+                return [this.company.stamp_url, this.company.signature_url].filter(Boolean);
+            }
+            return [];
+        },
+
+        async savePartyStamp(side, file) {
+            this.setStatus(this.strings.saving);
+            const fd = new FormData();
+            fd.append("side", side);
+            if (file) {
+                fd.append("image", file);
+            }
+            try {
+                const res = await fetch(this.routes.partyStamp, {
+                    method: "POST",
+                    headers: {
+                        "X-CSRF-TOKEN": this.csrf(),
+                        Accept: "application/json",
+                    },
+                    body: fd,
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    throw new Error("party");
+                }
+                this.document.custom[`${side}_stamp`] = data.path;
+                this.setStatus(this.strings.saved);
+            } catch (err) {
+                this.setStatus(this.strings.failed);
+            }
+        },
+
+        uploadPartyStamp(side, e) {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) {
+                this.savePartyStamp(side, file);
+            }
+        },
+
+        removePartyStamp(side) {
+            this.savePartyStamp(side, null);
         },
 
         exportPdf() {

@@ -48,6 +48,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/invoices/{invoice}/editor-stamp/remove', [InvoiceEditorController::class, 'removeStamp'])
         ->middleware('throttle:30,1')
         ->name('invoices.editor.stamp.remove');
+    Route::post('/invoices/{invoice}/editor-party-stamp', [InvoiceEditorController::class, 'partyStamp'])
+        ->middleware('throttle:30,1')
+        ->name('invoices.editor.party-stamp');
     Route::patch('/invoices/{invoice}/design', [InvoiceEditorController::class, 'updateDesign'])
         ->middleware('throttle:120,1')
         ->name('invoices.design.update');

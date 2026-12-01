@@ -108,6 +108,59 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         $this->assertStringNotContainsString('Barclays Bank PLC', $this->renderPdfHtml($invoice->fresh()));
     }
 
+    public function test_status_can_be_hidden_and_invoice_number_is_labelled(): void
+    {
+        $invoice = $this->makeInvoice();
+        $this->assertStringContainsString('Draft', $this->renderPdfHtml($invoice));
+
+        $doc = InvoiceLayoutDocument::normalize(null, $invoice);
+        $doc['custom']['show_status'] = false;
+        $this->actingAs(User::factory()->create())
+            ->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])
+            ->assertOk();
+
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertStringNotContainsString('pdf-badge', $html);
+        $this->assertStringContainsString('Invoice No.', $html);
+        $this->assertSame('draft', $invoice->fresh()->status); // internal status untouched
+    }
+
+    public function test_seller_and_buyer_stamps_upload_and_render(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $invoice = $this->makeInvoice();
+        $user = User::factory()->create();
+
+        $res = $this->actingAs($user)->post(route('invoices.editor.party-stamp', $invoice), [
+            'side' => 'buyer',
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('buyer.png', 80, 80),
+        ])->assertOk()->json();
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($res['path']);
+
+        $custom = $invoice->fresh()->design->document_json['custom'];
+        $this->assertSame($res['path'], $custom['buyer_stamp']);
+
+        $html = view('invoices.pdf.partials.frame-static', [
+            'invoice' => $invoice->fresh()->load(['items', 'client']),
+            'document' => InvoiceLayoutDocument::normalize($invoice->fresh()->design->document_json, $invoice),
+            'theme' => InvoicePreviewThemes::for('clean-white'),
+            'themeSlug' => 'clean-white',
+            'logoDataUri' => null,
+            'company' => ['name' => 'ABC Exports'],
+            'partyImages' => ['buyer_stamp' => 'data:image/png;base64,BUYER'],
+            'statusBadgeClasses' => '',
+            'statusLabel' => 'Draft',
+        ])->render();
+        $this->assertStringContainsString('The Seller', $html);
+        $this->assertStringContainsString('The Buyer', $html);
+        $this->assertStringContainsString('data:image/png;base64,BUYER', $html);
+
+        // Removing (no file) clears it and deletes the file.
+        $this->actingAs($user)->post(route('invoices.editor.party-stamp', $invoice), ['side' => 'buyer'])->assertOk();
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($res['path']);
+        $this->assertNull($invoice->fresh()->design->document_json['custom']['buyer_stamp']);
+    }
+
     public function test_editor_page_renders(): void
     {
         CompanySetting::current()->update(['bank_accounts' => [['bank' => 'Barclays Bank PLC']]]);

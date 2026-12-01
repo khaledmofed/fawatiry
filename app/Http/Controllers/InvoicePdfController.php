@@ -66,6 +66,12 @@ class InvoicePdfController extends Controller
                 'vat_number'  => (string) ($settings->vat_number ?? ''),
                 'bank_accounts' => $settings->bank_accounts ?? [],
             ],
+            'partyImages'        => [
+                'seller_stamp'     => $this->publicDiskDataUri($document['custom']['seller_stamp'] ?? null),
+                'buyer_stamp'      => $this->publicDiskDataUri($document['custom']['buyer_stamp'] ?? null),
+                'company_stamp'    => $this->publicDiskDataUri($settings->stamp_path),
+                'company_signature'=> $this->publicDiskDataUri($settings->signature_path),
+            ],
             'statusBadgeClasses' => InvoicePdfAssets::statusBadgeClasses($theme, $invoice->status),
             'statusLabel'        => $status->label(),
             'fontRegularB64'     => $this->fontB64('inter-latin-400-normal.woff'),

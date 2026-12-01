@@ -37,8 +37,8 @@
                 </div>
             </div>
             <div class="text-start sm:text-end {{ $heroDark ? 'text-white' : '' }}">
-                <p class="text-sm opacity-80">#<span x-text="invoice.number" class="font-mono font-semibold"></span></p>
-                <div class="mt-2 inline-flex">
+                <p class="text-sm"><span class="opacity-70">{{ __('Invoice No.') }}:</span> <span x-text="invoice.number" class="font-mono text-base font-bold"></span></p>
+                <div class="mt-2 inline-flex" x-show="document.custom.show_status !== false">
                     <span class="{{ $t['badgeWrap'] }}" :class="badgeVariantClass()" x-text="statusLabel()"></span>
                 </div>
             </div>
@@ -191,11 +191,27 @@
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Thank you') }}</p>
             <p class="text-sm" x-text="document.custom.thank_you"></p>
         </div>
-        <div class="flex-1 sm:text-end">
+        <div class="flex-1 sm:text-end" x-show="document.custom.show_parties === false">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Signature') }}</p>
             <p class="text-sm font-medium" x-text="document.custom.signature_label"></p>
             <div class="{{ $t['sigLine'] }} mx-auto sm:ms-auto sm:me-0"></div>
         </div>
+    </div>
+
+    {{-- SELLER / BUYER STAMPS --}}
+    <div class="mt-6 grid grid-cols-2 gap-10" x-show="document.custom.show_parties !== false">
+        <template x-for="side in ['seller', 'buyer']" :key="side">
+            <div class="min-w-0">
+                <p class="{{ $t['sectionTitle'] }} mb-1" x-text="document.custom[side + '_label']"></p>
+                <p class="truncate text-sm font-semibold" x-text="partyName(side)"></p>
+                <div class="mt-2 flex h-28 items-end gap-2">
+                    <template x-for="src in partyImages(side)" :key="src">
+                        <img :src="src" alt="" class="max-h-28 max-w-[48%] object-contain" />
+                    </template>
+                </div>
+                <div class="mt-1 border-t border-current pt-1 text-[11px] opacity-60" x-text="document.custom.signature_label"></div>
+            </div>
+        </template>
     </div>
 
     {{-- FOOTER --}}

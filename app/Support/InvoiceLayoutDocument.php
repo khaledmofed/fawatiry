@@ -35,13 +35,24 @@ class InvoiceLayoutDocument
     {
         $slug = self::resolvePreviewSlug($slug);
 
-        $titles = [
+        $base = [
             'eyebrow' => __('Invoice'),
             'title' => __('Invoice'),
             'show_bank' => true,
+            'show_status' => true,
+            'show_parties' => true,
+            'seller_label' => __('The Seller'),
+            'buyer_label' => __('The Buyer'),
+            'seller_stamp' => null,
+            'buyer_stamp' => null,
         ];
 
-        return $titles + match ($slug) {
+        if ($slug === 'arabic-rtl-professional') {
+            $base['seller_label'] = 'البائع';
+            $base['buyer_label'] = 'المشتري';
+        }
+
+        return $base + match ($slug) {
             'luxury-black-gold' => [
                 'thank_you' => __('Thank you for your valued business.'),
                 'legal_footer' => __('Registered company · All amounts exclude local statutory adjustments unless stated.'),

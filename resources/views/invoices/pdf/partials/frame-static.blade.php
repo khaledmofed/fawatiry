@@ -8,6 +8,7 @@
     $cellLabel = $rtl ? 'right' : 'left';
     $cellValue = $rtl ? 'left' : 'right';
     $outerEnd = $rtl ? 'left' : 'right';
+    $showParties = ($custom['show_parties'] ?? true) !== false;
 
     // Logo scale: replicate the editor's logoImageStyle() using dimension scaling (DomPDF has no transform support)
     $logoScale = min(2.0, max(0.3, (float)($document['logo']['scale'] ?? 1)));
@@ -42,10 +43,12 @@
                     <h1 class="{{ $t['title'] }}" @if($hasHeroBar) style="color:inherit;" @endif>{{ \App\Support\InvoicePdfAssets::pdfPlain(($custom['title'] ?? '') ?: __('Invoice')) }}</h1>
                 </td>
                 <td style="vertical-align:top; text-align:{{ $outerEnd }}; white-space:nowrap; padding:4px 0 4px 8px; {{ $hasHeroBar ? 'color:inherit;' : '' }}">
-                    <p class="text-sm" style="opacity:0.8;">#<span class="font-mono font-semibold">{{ e($invoice->invoice_number) }}</span></p>
-                    <div style="margin-top:8px;">
-                        <span class="pdf-badge {{ $statusBadgeClasses }}" @if($hasHeroBar) style="border-color:rgba(255,255,255,0.5); color:#ffffff;" @endif>{{ $statusLabel }}</span>
-                    </div>
+                    <p class="text-sm"><span style="opacity:0.7;">{{ __('Invoice No.') }}:</span> <span class="font-mono font-bold" style="font-size:1rem;">{{ e($invoice->invoice_number) }}</span></p>
+                    @if(($custom['show_status'] ?? true) !== false)
+                        <div style="margin-top:8px;">
+                            <span class="pdf-badge {{ $statusBadgeClasses }}" @if($hasHeroBar) style="border-color:rgba(255,255,255,0.5); color:#ffffff;" @endif>{{ $statusLabel }}</span>
+                        </div>
+                    @endif
                 </td>
             </tr>
         </table>
@@ -249,6 +252,9 @@
                 <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Thank you') }}</p>
                 <p class="text-sm whitespace-pre-line" style="margin:0; padding:4px 0 0; line-height:1.5;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['thank_you'] ?? '') }}</p>
             </td>
+            @if($showParties)
+                <td style="width:50%;"></td>
+            @else
             <td style="width:50%; vertical-align:top; padding:12px 0 6px 14px; text-align:{{ $outerEnd }};">
                 <p class="{{ $t['sectionTitle'] }} mb-2" style="text-align:{{ $outerEnd }};">{{ __('Signature') }}</p>
                 <p class="text-sm" style="text-align:{{ $outerEnd }}; margin:0 0 8px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['signature_label'] ?? '') }}</p>
@@ -258,8 +264,44 @@
                     <div class="{{ $t['sigLine'] }}" style="max-width:220px; margin-left:auto; margin-right:0;">{{ __('Sign here') }}</div>
                 @endif
             </td>
+            @endif
         </tr>
     </table>
+
+    {{-- ═══════════════════════════════════ SELLER / BUYER ═══════════════════════════════════ --}}
+    @if($showParties)
+        @php
+            $pi = $partyImages ?? [];
+            $sides = [
+                'seller' => [
+                    'name' => $company['name'] ?? '',
+                    'images' => !empty($pi['seller_stamp'])
+                        ? [$pi['seller_stamp']]
+                        : array_values(array_filter([$pi['company_stamp'] ?? null, $pi['company_signature'] ?? null])),
+                ],
+                'buyer' => [
+                    'name' => $invoice->client ? ($invoice->client->company ?: $invoice->client->name) : '',
+                    'images' => array_values(array_filter([$pi['buyer_stamp'] ?? null])),
+                ],
+            ];
+        @endphp
+        <table width="100%" style="border-collapse:collapse; margin-top:10px; page-break-inside:avoid;">
+            <tr>
+                @foreach($sides as $side => $party)
+                    <td style="width:50%; vertical-align:top; padding:0; {{ $loop->first ? 'padding-inline-end' : 'padding-inline-start' }}:20px;">
+                        <p class="{{ $t['sectionTitle'] }}" style="margin:0 0 4px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom[$side.'_label'] ?? '') }}</p>
+                        <p class="text-sm" style="margin:0; font-weight:600;">{{ \App\Support\InvoicePdfAssets::pdfPlain($party['name']) }}</p>
+                        <div style="height:112px; margin-top:6px; display:flex; align-items:flex-end; gap:6px; overflow:hidden;">
+                            @foreach($party['images'] as $src)
+                                <img src="{{ $src }}" alt="" style="max-height:110px; max-width:48%; width:auto; height:auto; object-fit:contain;" />
+                            @endforeach
+                        </div>
+                        <div style="border-top:1px solid currentColor; opacity:0.6; padding-top:3px; font-size:11px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['signature_label'] ?? '') }}</div>
+                    </td>
+                @endforeach
+            </tr>
+        </table>
+    @endif
 
     {{-- ══════════════════════════════════════ FOOTER ══════════════════════════════════════════ --}}
     <div class="{{ $t['footer'] }}" style="margin-top:10px;">

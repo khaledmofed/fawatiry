@@ -89,8 +89,9 @@
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Status') }}</label>
-                        <select x-model="invoice.status" @change="queueMetaSave()"
+                        <select :value="statusSelectValue()" @change="onStatusSelect($event.target.value)"
                             class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm">
+                            <option value="">— {{ __("Don't show on invoice") }} —</option>
                             @foreach (\App\Enums\InvoiceStatus::cases() as $st)
                                 <option value="{{ $st->value }}">{{ $st->label() }}</option>
                             @endforeach
@@ -386,6 +387,54 @@
                         <textarea x-model="document.custom.legal_footer" rows="2" @input="queueDesignSave()"
                             class="block w-full resize-y rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm"></textarea>
                     </div>
+                </div>
+            </div>
+
+            {{-- SELLER & BUYER --}}
+            <div class="border-b border-clay-hairline">
+                <button type="button" @click="sidebar.parties = !sidebar.parties"
+                    class="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-clay-ink hover:bg-slate-50">
+                    <span>{{ __('Seller & Buyer stamps') }}</span>
+                    <svg class="h-4 w-4 shrink-0 transition-transform duration-200" :class="sidebar.parties ? 'rotate-180' : ''"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div x-show="sidebar.parties" class="space-y-4 px-4 pb-4">
+                    <label class="flex items-center gap-2 text-sm font-medium text-clay-ink">
+                        <input type="checkbox" class="rounded border-clay-hairline"
+                            :checked="document.custom.show_parties !== false"
+                            @change="document.custom.show_parties = $event.target.checked; queueDesignSave()" />
+                        {{ __('Show seller & buyer section') }}
+                    </label>
+                    <template x-for="side in ['seller', 'buyer']" :key="side">
+                        <div class="space-y-2 rounded-clay border border-clay-hairline p-3">
+                            <label class="block text-xs font-medium text-clay-muted"
+                                x-text="side === 'seller' ? '{{ __('Seller title') }}' : '{{ __('Buyer title') }}'"></label>
+                            <input type="text" maxlength="120" x-model="document.custom[side + '_label']" @input="queueDesignSave()"
+                                class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm" />
+                            <div class="flex items-center gap-2">
+                                <template x-for="src in partyImages(side)" :key="src">
+                                    <img :src="src" alt="" class="h-12 w-auto rounded border border-clay-hairline bg-white object-contain p-0.5" />
+                                </template>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="cursor-pointer rounded-clay bg-clay-ink px-3 py-1.5 text-xs font-semibold text-white">
+                                    {{ __('Upload stamp / signature') }}
+                                    <input type="file" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif"
+                                        @change="uploadPartyStamp(side, $event)" />
+                                </label>
+                                <button type="button" x-show="document.custom[side + '_stamp']" @click="removePartyStamp(side)"
+                                    class="rounded-clay border border-clay-hairline px-3 py-1.5 text-xs font-semibold text-red-600">{{ __('Remove') }}</button>
+                            </div>
+                            <p class="text-[11px] leading-snug text-clay-muted" x-show="side === 'seller'">
+                                {{ __('If you don\'t upload one, the stamp and signature from Settings are used.') }}
+                            </p>
+                            <p class="text-[11px] leading-snug text-clay-muted" x-show="side === 'buyer'">
+                                {{ __('Leave empty to keep a blank space for the buyer to stamp and sign.') }}
+                            </p>
+                        </div>
+                    </template>
                 </div>
             </div>
 

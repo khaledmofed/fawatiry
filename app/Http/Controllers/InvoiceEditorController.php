@@ -64,6 +64,7 @@ class InvoiceEditorController extends Controller
                 'logo' => route('invoices.editor.logo', $invoice),
                 'stamp' => route('invoices.editor.stamp', $invoice),
                 'stampRemove' => route('invoices.editor.stamp.remove', $invoice),
+                'partyStamp' => route('invoices.editor.party-stamp', $invoice),
             ],
             'document' => $document,
             'themeSlug' => $themeSlug,
@@ -105,6 +106,8 @@ class InvoiceEditorController extends Controller
                 'logo_url' => $logoUrl,
                 'settings_url' => route('settings.edit'),
                 'bank_accounts' => BankDetails::clean($settings->bank_accounts),
+                'stamp_url' => PublicStorage::url($settings->stamp_path),
+                'signature_url' => PublicStorage::url($settings->signature_path),
             ],
             'bankFields' => BankDetails::fields(),
             'client' => $invoice->client ? [
@@ -388,6 +391,39 @@ class InvoiceEditorController extends Controller
             'document' => $doc,
             'new_stamp_id' => $new['id'],
             'stamp_url' => PublicStorage::url($path),
+        ]);
+    }
+
+    /**
+     * Upload (or remove, when no file is sent) the seller's or buyer's stamp/signature image
+     * shown in the Seller / Buyer block at the bottom of the invoice.
+     */
+    public function partyStamp(Request $request, Invoice $invoice): JsonResponse
+    {
+        $this->authorize('update', $invoice);
+
+        $data = $request->validate([
+            'side' => ['required', 'in:seller,buyer'],
+            'image' => ['nullable', 'image', 'max:4096'],
+        ]);
+        $key = $data['side'].'_stamp';
+
+        $doc = InvoiceLayoutDocument::normalize($invoice->design?->document_json, $invoice);
+
+        $old = $doc['custom'][$key] ?? null;
+        if (is_string($old) && $old !== '' && Storage::disk('public')->exists($old)) {
+            Storage::disk('public')->delete($old);
+        }
+
+        $doc['custom'][$key] = $request->hasFile('image')
+            ? $request->file('image')->store('invoices/'.$invoice->id, 'public')
+            : null;
+
+        $this->designService->save($invoice, $doc);
+
+        return response()->json([
+            'ok' => true,
+            'path' => $doc['custom'][$key],
         ]);
     }
 
