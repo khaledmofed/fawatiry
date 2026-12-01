@@ -895,6 +895,12 @@ export function registerInvoiceEditor(Alpine) {
             return Number.isFinite(v) && v > 0 ? Math.max(40, Math.min(220, v)) : 112;
         },
 
+        /** Horizontal position of the seller/buyer stamp: 0 = start of the line, 100 = end. */
+        partyStampPos(side) {
+            const v = Number(this.document?.custom?.[side + "_stamp_x"]);
+            return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+        },
+
         partyName(side) {
             if (side === "seller") {
                 return this.company.name || "";

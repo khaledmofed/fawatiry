@@ -122,6 +122,12 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         $this->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])->assertOk();
 
         $this->assertStringContainsString('height:180px', $this->renderPdfHtml($invoice->fresh()));
+
+        $this->assertSame(0, InvoiceLayoutDocument::partyStampPos([], 'buyer'));
+        $this->assertSame(100, InvoiceLayoutDocument::partyStampPos(['buyer_stamp_x' => 140], 'buyer'));
+        $doc['custom']['seller_stamp_x'] = 70;
+        $this->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])->assertOk();
+        $this->assertStringContainsString('flex:70 1 0', $this->renderPdfHtml($invoice->fresh()));
     }
 
     public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void

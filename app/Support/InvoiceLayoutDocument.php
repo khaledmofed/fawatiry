@@ -43,6 +43,19 @@ class InvoiceLayoutDocument
     }
 
     /**
+     * Horizontal position (0 = start, 100 = end of the line) of the seller/buyer stamp —
+     * mirrors partyStampPos() in invoice-editor-alpine.js.
+     *
+     * @param  array<string, mixed>  $custom
+     */
+    public static function partyStampPos(array $custom, string $side): int
+    {
+        $v = $custom[$side.'_stamp_x'] ?? null;
+
+        return is_numeric($v) ? (int) max(0, min(100, (float) $v)) : 0;
+    }
+
+    /**
      * @return array<string, string>
      */
     public static function defaultCustom(?string $slug = null): array

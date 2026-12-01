@@ -229,13 +229,15 @@
         <template x-for="side in ['seller', 'buyer']" :key="side">
             <div class="min-w-0">
                 <p class="{{ $t['sectionTitle'] }} mb-1" x-text="document.custom[side + '_label']"></p>
-                <p class="truncate text-sm font-semibold" x-text="partyName(side)"></p>
+                <p class="min-h-[1.25rem] truncate text-sm font-semibold" x-text="partyName(side)"></p>
                 <div class="mt-2 flex items-end gap-2 overflow-hidden"
                     :style="'height:' + Math.max(partyStampSize('seller'), partyStampSize('buyer')) + 'px'">
+                    <div :style="'flex:' + partyStampPos(side) + ' 1 0'"></div>
                     <template x-for="src in partyImages(side)" :key="src">
-                        <img :src="src" alt="" class="w-auto object-contain"
+                        <img :src="src" alt="" class="w-auto shrink-0 object-contain"
                             :style="'height:' + partyStampSize(side) + 'px; object-position:bottom; max-width:' + (partyImages(side).length > 1 ? '48%' : '100%')" />
                     </template>
+                    <div :style="'flex:' + (100 - partyStampPos(side)) + ' 1 0'"></div>
                 </div>
                 <div class="mt-1 border-t border-current pt-1 text-[11px] opacity-60" x-text="document.custom.signature_label"></div>
             </div>

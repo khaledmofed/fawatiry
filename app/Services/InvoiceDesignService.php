@@ -39,6 +39,8 @@ class InvoiceDesignService
                 'custom.unit' => 'nullable|string|max:20',
                 'custom.seller_stamp_size' => 'nullable|numeric|min:40|max:220',
                 'custom.buyer_stamp_size' => 'nullable|numeric|min:40|max:220',
+                'custom.seller_stamp_x' => 'nullable|numeric|min:0|max:100',
+                'custom.buyer_stamp_x' => 'nullable|numeric|min:0|max:100',
                 'custom.buyer_label' => 'nullable|string|max:120',
                 'custom.seller_stamp' => 'nullable|string|max:500',
                 'custom.buyer_stamp' => 'nullable|string|max:500',

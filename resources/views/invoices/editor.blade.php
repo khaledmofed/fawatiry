@@ -509,6 +509,18 @@
                                     :value="partyStampSize(side)"
                                     @input="document.custom[side + '_stamp_size'] = +$event.target.value; queueDesignSave()" />
                             </div>
+                            <div>
+                                <div class="mb-1 flex items-center justify-between text-xs font-medium text-clay-muted">
+                                    <span>{{ __('Stamp position') }}</span>
+                                    <span class="tabular-nums" x-text="partyStampPos(side) + '%'"></span>
+                                </div>
+                                <input type="range" min="0" max="100" step="1" class="w-full"
+                                    :value="partyStampPos(side)"
+                                    @input="document.custom[side + '_stamp_x'] = +$event.target.value; queueDesignSave()" />
+                                <div class="flex justify-between text-[10px] text-clay-muted">
+                                    <span>{{ __('Start') }}</span><span>{{ __('Center') }}</span><span>{{ __('End') }}</span>
+                                </div>
+                            </div>
                             <div class="flex flex-wrap gap-2">
                                 <label class="cursor-pointer rounded-clay bg-clay-ink px-3 py-1.5 text-xs font-semibold text-white">
                                     {{ __('Upload stamp / signature') }}
