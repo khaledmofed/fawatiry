@@ -310,6 +310,20 @@
                     </svg>
                 </button>
                 <div x-show="sidebar.items" class="space-y-3 px-4 pb-4">
+                    <datalist id="invoice-unit-suggestions">
+                        <option value="CTN"></option>
+                        <option value="PCS"></option>
+                        <option value="SET"></option>
+                        <option value="KG"></option>
+                        <option value="BOX"></option>
+                    </datalist>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Unit (shown in table headers, e.g. CTN)') }}</label>
+                        <input type="text" list="invoice-unit-suggestions" maxlength="20"
+                            x-model="document.custom.unit" @input="queueDesignSave()"
+                            class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm"
+                            placeholder="CTN" />
+                    </div>
                     <template x-for="(row, idx) in items" :key="row.id ?? 'new-' + idx">
                         <div class="rounded-xl border border-clay-hairline bg-slate-50/60 p-3">
                             <div class="mb-2 flex items-center justify-between">

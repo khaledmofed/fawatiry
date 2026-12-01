@@ -95,27 +95,38 @@
 
     {{-- ITEMS TABLE --}}
     <div class="mt-8 overflow-x-auto" x-show="isVisible('items')">
-        <table class="{{ $t['table'] }}">
+        @php
+            $gb = 'border:1px solid rgba(0,0,0,0.45);';
+            $thc = $pc['thStyle'].'; '.$gb.' text-align:center; vertical-align:middle; padding:6px 8px; line-height:1.3;';
+            $tdc = $gb.' text-align:center; vertical-align:middle; padding:7px 8px;';
+        @endphp
+        <table class="{{ $t['table'] }}" style="border-collapse:collapse; table-layout:fixed;">
             <thead>
                 <tr>
-                    <th class="{{ $t['th'] }}" style="{{ $pc['thStyle'] }}">{{ __('Item') }}</th>
-                    <th class="{{ $t['th'] }} w-24 text-end" style="{{ $pc['thStyle'] }}">{{ __('Qty') }}</th>
-                    <th class="{{ $t['th'] }} w-28 text-end" style="{{ $pc['thStyle'] }}">{{ __('Price') }}</th>
-                    <th class="{{ $t['th'] }} w-28 text-end" style="{{ $pc['thStyle'] }}">{{ __('Total') }}</th>
+                    <th class="{{ $t['th'] }}" style="{{ $thc }} width:9%;">{{ __('Item') }}<br>{{ __('NO.') }}</th>
+                    <th class="{{ $t['th'] }}" style="{{ $thc }} width:37%;">{{ __('Description') }}</th>
+                    <th class="{{ $t['th'] }}" style="{{ $thc }} width:17%;">{{ __('Unit price') }}<br><span x-text="'(' + invoice.currency + (unitLabel() ? '/' + unitLabel() : '') + ')'"></span></th>
+                    <th class="{{ $t['th'] }}" style="{{ $thc }} width:14%;">{{ __('QTY.') }}<template x-if="unitLabel()"><span><br><span x-text="'(' + unitLabel() + ')'"></span></span></template></th>
+                    <th class="{{ $t['th'] }}" style="{{ $thc }} width:23%;">{{ __('Amount') }}<br><span x-text="'(' + invoice.currency + ')'"></span></th>
                 </tr>
             </thead>
             <tbody>
                 <template x-for="(row, idx) in items" :key="row.id ?? 'r-' + idx">
                     <tr>
-                        <td class="{{ $t['td'] }}">
+                        <td class="{{ $t['td'] }} tabular-nums" style="{{ $tdc }}" x-text="idx + 1"></td>
+                        <td class="{{ $t['td'] }}" style="{{ $tdc }}">
                             <p class="font-medium" x-text="row.name"></p>
                             <p class="mt-0.5 text-xs opacity-60" x-show="row.description" x-text="row.description"></p>
                         </td>
-                        <td class="{{ $t['td'] }} text-end tabular-nums" x-text="row.quantity"></td>
-                        <td class="{{ $t['td'] }} text-end tabular-nums" x-text="formatMoney(row.unit_price)"></td>
-                        <td class="{{ $t['td'] }} text-end font-medium tabular-nums" x-text="formatMoney(lineTotal(row))"></td>
+                        <td class="{{ $t['td'] }} tabular-nums" style="{{ $tdc }}" x-text="formatMoney(row.unit_price)"></td>
+                        <td class="{{ $t['td'] }} tabular-nums" style="{{ $tdc }}" x-text="formatQty(row.quantity)"></td>
+                        <td class="{{ $t['td'] }} font-semibold tabular-nums" style="{{ $tdc }}" x-text="formatMoney(lineTotal(row))"></td>
                     </tr>
                 </template>
+                <tr x-show="items.length">
+                    <td class="{{ $t['td'] }} font-bold tabular-nums" colspan="5" style="{{ $tdc }}"
+                        x-text="'{{ __('TOTAL AMOUNT') }}: ' + invoice.currency + ' ' + formatMoney(items.reduce((s, r) => s + lineTotal(r), 0))"></td>
+                </tr>
             </tbody>
         </table>
     </div>

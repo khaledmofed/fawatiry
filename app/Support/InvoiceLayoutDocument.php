@@ -41,6 +41,7 @@ class InvoiceLayoutDocument
             'show_bank' => true,
             'show_status' => true,
             'show_parties' => true,
+            'unit' => '',
             'seller_label' => __('The Seller'),
             'buyer_label' => __('The Buyer'),
             'seller_stamp' => null,

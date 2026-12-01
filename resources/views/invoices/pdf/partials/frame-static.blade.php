@@ -148,34 +148,50 @@
 
     {{-- ═══════════════════════════════════ LINE ITEMS TABLE ══════════════════════════════════ --}}
     @if($show('items'))
+    @php
+        $unit = trim((string) ($custom['unit'] ?? ''));
+        $cur = e($invoice->currency);
+        $qtyFmt = fn ($q) => rtrim(rtrim(number_format((float) $q, 3, '.', ''), '0'), '.');
+        $gridBorder = 'border:1px solid rgba(0,0,0,0.45);';
+        $thCell = $pdfColors['thStyle'].'; '.$gridBorder.' text-align:center; vertical-align:middle; padding:6px 8px; font-weight:600; font-size:0.78rem; line-height:1.3;';
+        $tdCell = $pdfColors['tdStyle'].'; '.$gridBorder.' text-align:center; vertical-align:middle; padding:7px 8px; font-variant-numeric:tabular-nums;';
+        $itemsSum = $invoice->items->sum(fn ($i) => (float) $i->line_total);
+    @endphp
     <div style="margin-top:16px;">
-        <table width="100%" style="border-collapse:collapse;">
+        <table width="100%" style="border-collapse:collapse; table-layout:fixed;">
             <thead>
                 <tr>
-                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $pdfColors['thStyle'] }}; width:46%; text-align:{{ $cellLabel }}; padding:6px 10px; font-weight:600; font-size:0.78rem;">{{ __('Item') }}</th>
-                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $pdfColors['thStyle'] }}; width:18%; text-align:{{ $cellValue }}; padding:6px 10px; font-weight:600; font-size:0.78rem;">{{ __('Qty') }}</th>
-                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $pdfColors['thStyle'] }}; width:18%; text-align:{{ $cellValue }}; padding:6px 10px; font-weight:600; font-size:0.78rem;">{{ __('Price') }}</th>
-                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $pdfColors['thStyle'] }}; width:18%; text-align:{{ $cellValue }}; padding:6px 10px; font-weight:600; font-size:0.78rem;">{{ __('Total') }}</th>
+                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $thCell }} width:9%;">{{ __('Item') }}<br>{{ __('NO.') }}</th>
+                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $thCell }} width:37%;">{{ __('Description') }}</th>
+                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $thCell }} width:17%;">{{ __('Unit price') }}<br>({{ $cur }}@if($unit !== '')/{{ e($unit) }}@endif)</th>
+                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $thCell }} width:14%;">{{ __('QTY.') }}@if($unit !== '')<br>({{ e($unit) }})@endif</th>
+                    <th class="pdf-th-cell {{ $t['th'] }}" style="{{ $thCell }} width:23%;">{{ __('Amount') }}<br>({{ $cur }})</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($invoice->items as $item)
-                    <tr>
-                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $pdfColors['tdStyle'] }}; padding:6px 10px; vertical-align:middle;">
+                    <tr style="page-break-inside:avoid;">
+                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $tdCell }}">{{ $loop->iteration }}</td>
+                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $tdCell }}">
                             <span style="font-weight:500;">{!! \App\Support\InvoicePdfAssets::pdfPlain($item->name) !!}</span>
                             @if(!empty($item->description))
                                 <div style="font-size:0.72rem; opacity:0.6; margin-top:2px; line-height:1.35;">{!! \App\Support\InvoicePdfAssets::pdfPlain($item->description) !!}</div>
                             @endif
                         </td>
-                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $pdfColors['tdStyle'] }}; padding:6px 10px; vertical-align:middle; text-align:{{ $cellValue }}; font-variant-numeric:tabular-nums;">{{ e(number_format((float) $item->quantity, 2, '.', '')) }}</td>
-                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $pdfColors['tdStyle'] }}; padding:6px 10px; vertical-align:middle; text-align:{{ $cellValue }}; font-variant-numeric:tabular-nums;">{{ e(number_format((float) $item->unit_price, 2, '.', '')) }}</td>
-                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $pdfColors['tdStyle'] }}; padding:6px 10px; vertical-align:middle; text-align:{{ $cellValue }}; font-weight:600; font-variant-numeric:tabular-nums;">{{ e(number_format((float) $item->line_total, 2, '.', '')) }}</td>
+                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $tdCell }}">{{ e(number_format((float) $item->unit_price, 2, '.', '')) }}</td>
+                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $tdCell }}">{{ e($qtyFmt($item->quantity)) }}</td>
+                        <td class="pdf-td-cell {{ $t['td'] }}" style="{{ $tdCell }} font-weight:600;">{{ e(number_format((float) $item->line_total, 2, '.', '')) }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td class="pdf-td-cell {{ $t['td'] }}" colspan="4" style="{{ $pdfColors['tdStyle'] }}; padding:6px 10px; text-align:center; opacity:0.5;">{{ __('No line items') }}</td>
+                        <td class="pdf-td-cell {{ $t['td'] }}" colspan="5" style="{{ $tdCell }} opacity:0.5;">{{ __('No line items') }}</td>
                     </tr>
                 @endforelse
+                @if($invoice->items->isNotEmpty())
+                    <tr style="page-break-inside:avoid;">
+                        <td class="pdf-td-cell {{ $t['td'] }}" colspan="5" style="{{ $tdCell }} font-weight:700; letter-spacing:0.02em;">{{ __('TOTAL AMOUNT') }}: {{ $cur }} {{ e(number_format($itemsSum, 2, '.', '')) }}</td>
+                    </tr>
+                @endif
             </tbody>
         </table>
     </div>

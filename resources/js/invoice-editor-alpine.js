@@ -149,6 +149,15 @@ export function registerInvoiceEditor(Alpine) {
             return Number(v || 0).toFixed(2);
         },
 
+        unitLabel() {
+            return String(this.document?.custom?.unit ?? "").trim();
+        },
+
+        formatQty(v) {
+            const n = Number(v) || 0;
+            return String(Math.round(n * 1000) / 1000);
+        },
+
         /** The tax % shared by every line, or "" when lines differ / there are no lines. */
         invoiceTaxRate() {
             if (!this.items.length) {

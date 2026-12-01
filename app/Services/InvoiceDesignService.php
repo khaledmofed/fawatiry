@@ -36,6 +36,7 @@ class InvoiceDesignService
                 'custom.visible' => 'nullable|array',
                 'custom.visible.*' => 'boolean',
                 'custom.seller_label' => 'nullable|string|max:120',
+                'custom.unit' => 'nullable|string|max:20',
                 'custom.buyer_label' => 'nullable|string|max:120',
                 'custom.seller_stamp' => 'nullable|string|max:500',
                 'custom.buyer_stamp' => 'nullable|string|max:500',
