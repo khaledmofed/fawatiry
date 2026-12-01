@@ -35,6 +35,7 @@ export function registerInvoiceEditor(Alpine) {
             items: true,
             notes: false,
             parties: false,
+            visibility: false,
             stamps: false,
         },
 
@@ -77,7 +78,15 @@ export function registerInvoiceEditor(Alpine) {
                     ...(rawDoc.meta || {}),
                     zoom: Number(rawDoc.meta?.zoom ?? 1) || 1,
                 },
-                custom: { ...(rawDoc.custom || {}) },
+                custom: {
+                    ...(rawDoc.custom || {}),
+                    // PHP sends an empty map as [] — keep it an object so keys survive JSON.stringify.
+                    visible:
+                        rawDoc.custom?.visible &&
+                        !Array.isArray(rawDoc.custom.visible)
+                            ? { ...rawDoc.custom.visible }
+                            : {},
+                },
                 logo: {
                     offset_x: Number(rawDoc.logo?.offset_x ?? 0),
                     offset_y: Number(rawDoc.logo?.offset_y ?? 0),
@@ -207,7 +216,7 @@ export function registerInvoiceEditor(Alpine) {
 
         showBank() {
             return (
-                this.document.custom?.show_bank !== false &&
+                this.isVisible("bank") &&
                 this.bankAccounts().length > 0
             );
         },
@@ -755,6 +764,35 @@ export function registerInvoiceEditor(Alpine) {
             s.top_pct = 52;
             s.width_pct = 22;
             s.rotation = -8;
+            this.queueDesignSave();
+        },
+
+        /**
+         * Show/hide any invoice section. A few sections have their own flag (kept for
+         * backwards compatibility); everything else lives in document.custom.visible.
+         */
+        visibilityFlag(key) {
+            return { status: "show_status", bank: "show_bank", parties: "show_parties" }[key];
+        },
+
+        isVisible(key) {
+            const flag = this.visibilityFlag(key);
+            if (flag) {
+                return this.document.custom?.[flag] !== false;
+            }
+            return this.document.custom?.visible?.[key] !== false;
+        },
+
+        setVisible(key, on) {
+            const flag = this.visibilityFlag(key);
+            if (flag) {
+                this.document.custom[flag] = on;
+            } else {
+                this.document.custom.visible = {
+                    ...(this.document.custom.visible || {}),
+                    [key]: on,
+                };
+            }
             this.queueDesignSave();
         },
 

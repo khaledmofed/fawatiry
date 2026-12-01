@@ -161,6 +161,30 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         $this->assertNull($invoice->fresh()->design->document_json['custom']['buyer_stamp']);
     }
 
+    public function test_any_section_can_be_hidden(): void
+    {
+        $invoice = $this->makeInvoice();
+        $invoice->update(['notes' => 'NOTE-TEXT-123']);
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertStringContainsString('NOTE-TEXT-123', $html);
+        $this->assertStringContainsString('Invoice No.', $html);
+        $this->assertStringContainsString('The Seller', $html);
+
+        $doc = InvoiceLayoutDocument::normalize(null, $invoice);
+        $doc['custom']['visible'] = ['notes' => false, 'number' => false, 'items' => false, 'footer' => false];
+        $doc['custom']['show_parties'] = false;
+        $this->actingAs(User::factory()->create())
+            ->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])
+            ->assertOk();
+
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertStringNotContainsString('NOTE-TEXT-123', $html);
+        $this->assertStringNotContainsString('Invoice No.', $html);
+        $this->assertStringNotContainsString('No line items', $html);
+        $this->assertStringNotContainsString('The Seller', $html);
+        $this->assertStringContainsString('Sign here', $html); // signature line returns when Seller/Buyer is hidden
+    }
+
     public function test_editor_page_renders(): void
     {
         CompanySetting::current()->update(['bank_accounts' => [['bank' => 'Barclays Bank PLC']]]);

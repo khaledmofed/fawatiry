@@ -34,7 +34,8 @@ class InvoicePdfController extends Controller
         $logoPath   = $settings->logo_path ?: ($invoice->company_snapshot['logo_path'] ?? null);
 
         $stampLayers = [];
-        foreach ($document['stamps'] ?? [] as $stamp) {
+        $stampsVisible = ($document['custom']['visible']['stamps'] ?? true) !== false;
+        foreach ($stampsVisible ? ($document['stamps'] ?? []) : [] as $stamp) {
             if (! is_array($stamp) || empty($stamp['path'])) {
                 continue;
             }

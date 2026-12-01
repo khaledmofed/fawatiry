@@ -8,7 +8,17 @@
     $cellLabel = $rtl ? 'right' : 'left';
     $cellValue = $rtl ? 'left' : 'right';
     $outerEnd = $rtl ? 'left' : 'right';
-    $showParties = ($custom['show_parties'] ?? true) !== false;
+    // Show/hide any section — mirrors isVisible() in invoice-editor-alpine.js.
+    $show = function (string $key) use ($custom): bool {
+        $flag = ['status' => 'show_status', 'bank' => 'show_bank', 'parties' => 'show_parties'][$key] ?? null;
+        if ($flag) {
+            return ($custom[$flag] ?? true) !== false;
+        }
+        $visible = is_array($custom['visible'] ?? null) ? $custom['visible'] : [];
+
+        return ($visible[$key] ?? true) !== false;
+    };
+    $showParties = $show('parties');
 
     // Logo scale: replicate the editor's logoImageStyle() using dimension scaling (DomPDF has no transform support)
     $logoScale = min(2.0, max(0.3, (float)($document['logo']['scale'] ?? 1)));
@@ -29,22 +39,28 @@
     <div class="{{ $t['topBar'] }}" @if($hasHeroBar) style="{{ $pdfColors['topBarStyle'] }}" @endif>
         <table width="100%" style="border-collapse:collapse;">
             <tr>
+                @if(!empty($logoDataUri) && $show('logo'))
                 <td style="width:{{ $logoMaxPx + 20 }}px; vertical-align:top; padding:{{ $logoPadT }}px {{ $logoPadR + 12 }}px {{ $logoPadB }}px {{ $logoPadL }}px; overflow:visible;">
-                    @if(!empty($logoDataUri))
                         <img
                             src="{{ $logoDataUri }}"
                             alt=""
                             style="display:block; max-width:{{ $logoMaxPx }}px; max-height:{{ $logoMaxPx }}px; width:auto; height:auto; object-fit:contain;"
                         />
+                </td>
+                @endif
+                <td style="vertical-align:top; padding:4px 8px 4px 0;">
+                    @if($show('eyebrow'))
+                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider" style="{{ $hasHeroBar ? 'opacity:0.7; color:inherit;' : '' }} {{ $heroDark && !$hasHeroBar ? '' : '' }}">{{ \App\Support\InvoicePdfAssets::pdfPlain(($custom['eyebrow'] ?? '') ?: __('Invoice')) }}</p>
+                    @endif
+                    @if($show('title'))
+                    <h1 class="{{ $t['title'] }}" @if($hasHeroBar) style="color:inherit;" @endif>{{ \App\Support\InvoicePdfAssets::pdfPlain(($custom['title'] ?? '') ?: __('Invoice')) }}</h1>
                     @endif
                 </td>
-                <td style="vertical-align:top; padding:4px 8px 4px 0;">
-                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider" style="{{ $hasHeroBar ? 'opacity:0.7; color:inherit;' : '' }} {{ $heroDark && !$hasHeroBar ? '' : '' }}">{{ \App\Support\InvoicePdfAssets::pdfPlain(($custom['eyebrow'] ?? '') ?: __('Invoice')) }}</p>
-                    <h1 class="{{ $t['title'] }}" @if($hasHeroBar) style="color:inherit;" @endif>{{ \App\Support\InvoicePdfAssets::pdfPlain(($custom['title'] ?? '') ?: __('Invoice')) }}</h1>
-                </td>
                 <td style="vertical-align:top; text-align:{{ $outerEnd }}; white-space:nowrap; padding:4px 0 4px 8px; {{ $hasHeroBar ? 'color:inherit;' : '' }}">
+                    @if($show('number'))
                     <p class="text-sm"><span style="opacity:0.7;">{{ __('Invoice No.') }}:</span> <span class="font-mono font-bold" style="font-size:1rem;">{{ e($invoice->invoice_number) }}</span></p>
-                    @if(($custom['show_status'] ?? true) !== false)
+                    @endif
+                    @if($show('status'))
                         <div style="margin-top:8px;">
                             <span class="pdf-badge {{ $statusBadgeClasses }}" @if($hasHeroBar) style="border-color:rgba(255,255,255,0.5); color:#ffffff;" @endif>{{ $statusLabel }}</span>
                         </div>
@@ -62,7 +78,8 @@
             {{-- LEFT COLUMN --}}
             <td style="width:50%; vertical-align:top; padding:0 14px 0 0;">
                 {{-- From --}}
-                <div>
+                @if($show('from'))
+                <div style="margin-bottom:12px;">
                     <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('From') }}</p>
                     <div class="min-w-0 space-y-1 text-sm">
                         <p class="text-base font-bold leading-snug">{{ \App\Support\InvoicePdfAssets::pdfPlain($company['name'] ?? '') ?: '—' }}</p>
@@ -78,9 +95,11 @@
                         @endif
                     </div>
                 </div>
+                @endif
 
                 {{-- Invoice details — same position as in the editor (left column, below From) --}}
-                <div style="margin-top:12px;">
+                @if($show('details'))
+                <div>
                     <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Invoice details') }}</p>
                     <table width="100%" style="border-collapse:collapse; font-size:0.75rem;">
                         <tr>
@@ -91,10 +110,12 @@
                         </tr>
                     </table>
                 </div>
+                @endif
             </td>
 
             {{-- RIGHT COLUMN — Bill to (client card) --}}
             <td style="width:50%; vertical-align:top; padding:0 0 0 14px;">
+                @if($show('bill_to'))
                 <div class="pdf-client-card {{ $t['clientCard'] }}" style="{{ $pdfColors['cardStyle'] }}; border-radius:10px; padding:14px;">
                 <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bill to') }}</p>
                 @if($invoice->client)
@@ -120,11 +141,13 @@
                     <p class="text-sm" style="opacity:0.7;">{{ __('No client assigned') }}</p>
                 @endif
                 </div>
+                @endif
             </td>
         </tr>
     </table>
 
     {{-- ═══════════════════════════════════ LINE ITEMS TABLE ══════════════════════════════════ --}}
+    @if($show('items'))
     <div style="margin-top:16px;">
         <table width="100%" style="border-collapse:collapse;">
             <thead>
@@ -156,8 +179,10 @@
             </tbody>
         </table>
     </div>
+    @endif
 
     {{-- ════════════════════════════════════════ TOTALS ════════════════════════════════════════ --}}
+    @if($show('totals'))
     {{-- Two-column table pushes the totals box to the end (right for LTR, left for RTL).       --}}
     {{-- Avoids text-align:right + inline-block, which DomPDF misrenders with w-full classes.   --}}
     <table width="100%" style="border-collapse:collapse; margin-top:14px; page-break-inside:avoid;">
@@ -199,16 +224,17 @@
             @if($rtl)<td style="vertical-align:top;"></td>@endif
         </tr>
     </table>
+    @endif
 
     {{-- ══════════════════════════════════ NOTES & TERMS ══════════════════════════════════════ --}}
-    @if($invoice->notes)
+    @if($invoice->notes && $show('notes'))
         <div class="{{ $t['notes'] }}" style="margin-top:12px;">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Notes') }}</p>
             <div class="whitespace-pre-line text-sm">{{ \App\Support\InvoicePdfAssets::pdfPlain($invoice->notes) }}</div>
         </div>
     @endif
 
-    @if($invoice->terms)
+    @if($invoice->terms && $show('terms'))
         <div style="margin-top:12px;">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Terms') }}</p>
             <div class="whitespace-pre-line text-sm" style="padding:4px 0;">{{ \App\Support\InvoicePdfAssets::pdfPlain($invoice->terms) }}</div>
@@ -221,7 +247,7 @@
         $bankRows = \App\Support\BankDetails::usedFields($bankAccounts);
         $bankHasTitles = collect($bankAccounts)->contains(fn ($a) => $a['label'] !== '');
     @endphp
-    @if(($custom['show_bank'] ?? true) !== false && count($bankAccounts) > 0)
+    @if($show('bank') && count($bankAccounts) > 0)
         <div style="margin-top:12px; page-break-inside:avoid;">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bank details for payment') }}</p>
             <table width="100%" style="border-collapse:collapse; font-size:0.72rem; border:1px solid rgba(0,0,0,0.12);">
@@ -246,13 +272,17 @@
     @endif
 
     {{-- ════════════════════════════════ SIGNATURE & THANK YOU ════════════════════════════════ --}}
+    @php $showSignature = !$showParties && $show('signature'); @endphp
+    @if($show('thank_you') || $showSignature)
     <table width="100%" style="border-collapse:collapse; margin-top:16px; border-top:1px solid rgba(0,0,0,0.12); page-break-inside:avoid;">
         <tr>
             <td style="width:50%; vertical-align:top; padding:12px 14px 6px 0;">
+                @if($show('thank_you'))
                 <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Thank you') }}</p>
                 <p class="text-sm whitespace-pre-line" style="margin:0; padding:4px 0 0; line-height:1.5;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['thank_you'] ?? '') }}</p>
+                @endif
             </td>
-            @if($showParties)
+            @if(!$showSignature)
                 <td style="width:50%;"></td>
             @else
             <td style="width:50%; vertical-align:top; padding:12px 0 6px 14px; text-align:{{ $outerEnd }};">
@@ -267,6 +297,7 @@
             @endif
         </tr>
     </table>
+    @endif
 
     {{-- ═══════════════════════════════════ SELLER / BUYER ═══════════════════════════════════ --}}
     @if($showParties)
@@ -285,7 +316,7 @@
                 ],
             ];
         @endphp
-        <table width="100%" style="border-collapse:collapse; margin-top:10px; page-break-inside:avoid;">
+        <table width="100%" style="border-collapse:collapse; margin-top:18px; page-break-inside:avoid;">
             <tr>
                 @foreach($sides as $side => $party)
                     <td style="width:50%; vertical-align:top; padding:0; {{ $loop->first ? 'padding-inline-end' : 'padding-inline-start' }}:20px;">
@@ -304,7 +335,9 @@
     @endif
 
     {{-- ══════════════════════════════════════ FOOTER ══════════════════════════════════════════ --}}
+    @if($show('footer'))
     <div class="{{ $t['footer'] }}" style="margin-top:10px;">
         <p class="mx-auto w-full max-w-xl text-center text-[11px] whitespace-pre-line">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['legal_footer'] ?? '') }}</p>
     </div>
+    @endif
 </div>

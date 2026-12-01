@@ -11,7 +11,7 @@
     <div class="{{ $t['topBar'] }}">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div class="flex min-w-0 flex-1 items-start gap-4">
-                <div class="relative flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-white/90 shadow-sm ring-1 ring-black/5">
+                <div x-show="isVisible('logo')" class="relative flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-black/10 bg-white/90 shadow-sm ring-1 ring-black/5">
                     <template x-if="company.logo_url">
                         <img
                             :src="company.logo_url"
@@ -32,13 +32,13 @@
                     <input type="file" x-ref="logoFile" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif" @change="uploadLogoFile($event)" />
                 </div>
                 <div class="min-w-0">
-                    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider {{ $heroDark ? 'text-white/70' : $t['sectionTitle'] }}" x-text="document.custom.eyebrow || strings.invoice"></p>
-                    <h1 class="{{ $t['title'] }}" x-text="document.custom.title || strings.invoice"></h1>
+                    <p x-show="isVisible('eyebrow')" class="mb-1 text-[11px] font-semibold uppercase tracking-wider {{ $heroDark ? 'text-white/70' : $t['sectionTitle'] }}" x-text="document.custom.eyebrow || strings.invoice"></p>
+                    <h1 x-show="isVisible('title')" class="{{ $t['title'] }}" x-text="document.custom.title || strings.invoice"></h1>
                 </div>
             </div>
             <div class="text-start sm:text-end {{ $heroDark ? 'text-white' : '' }}">
-                <p class="text-sm"><span class="opacity-70">{{ __('Invoice No.') }}:</span> <span x-text="invoice.number" class="font-mono text-base font-bold"></span></p>
-                <div class="mt-2 inline-flex" x-show="document.custom.show_status !== false">
+                <p class="text-sm" x-show="isVisible('number')"><span class="opacity-70">{{ __('Invoice No.') }}:</span> <span x-text="invoice.number" class="font-mono text-base font-bold"></span></p>
+                <div class="mt-2 inline-flex" x-show="isVisible('status')">
                     <span class="{{ $t['badgeWrap'] }}" :class="badgeVariantClass()" x-text="statusLabel()"></span>
                 </div>
             </div>
@@ -49,7 +49,7 @@
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <div class="space-y-4">
             {{-- From --}}
-            <div>
+            <div x-show="isVisible('from')">
                 <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('From') }}</p>
                 <div class="min-w-0 space-y-1 text-sm">
                     <p class="text-base font-bold leading-snug" x-text="company.name"></p>
@@ -60,7 +60,7 @@
                 </div>
             </div>
             {{-- Invoice details --}}
-            <div>
+            <div x-show="isVisible('details')">
                 <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Invoice details') }}</p>
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
                     <div class="border-b border-black/5 pb-2">
@@ -76,7 +76,7 @@
         </div>
 
         {{-- Bill To --}}
-        <div class="{{ $t['clientCard'] }}" style="{{ $pc['cardStyle'] }}">
+        <div x-show="isVisible('bill_to')" class="{{ $t['clientCard'] }}" style="{{ $pc['cardStyle'] }}">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bill to') }}</p>
             <template x-if="client">
                 <div class="space-y-1 text-sm">
@@ -94,7 +94,7 @@
     </div>
 
     {{-- ITEMS TABLE --}}
-    <div class="mt-8 overflow-x-auto">
+    <div class="mt-8 overflow-x-auto" x-show="isVisible('items')">
         <table class="{{ $t['table'] }}">
             <thead>
                 <tr>
@@ -121,7 +121,7 @@
     </div>
 
     {{-- TOTALS --}}
-    <div class="{{ $t['totalsBox'] }}">
+    <div class="{{ $t['totalsBox'] }}" x-show="isVisible('totals')">
         <div class="{{ $t['totalsInner'] }}" style="{{ $pc['totalsStyle'] }}">
             <div class="flex justify-between gap-4">
                 <span class="opacity-70" x-text="strings.subtotal"></span>
@@ -147,13 +147,13 @@
     </div>
 
     {{-- NOTES --}}
-    <div class="{{ $t['notes'] }}" x-show="invoice.notes">
+    <div class="{{ $t['notes'] }}" x-show="invoice.notes && isVisible('notes')">
         <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Notes') }}</p>
         <p class="whitespace-pre-line text-sm" x-text="invoice.notes"></p>
     </div>
 
     {{-- TERMS --}}
-    <div class="mt-6" x-show="invoice.terms">
+    <div class="mt-6" x-show="invoice.terms && isVisible('terms')">
         <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Terms') }}</p>
         <p class="whitespace-pre-line text-sm" x-text="invoice.terms"></p>
     </div>
@@ -186,12 +186,14 @@
     </div>
 
     {{-- SIGNATURE + THANK YOU --}}
-    <div class="{{ $t['signature'] }}">
+    <div class="{{ $t['signature'] }}" x-show="isVisible('thank_you') || (!isVisible('parties') && isVisible('signature'))">
         <div class="max-w-md flex-1">
-            <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Thank you') }}</p>
-            <p class="text-sm" x-text="document.custom.thank_you"></p>
+            <div x-show="isVisible('thank_you')">
+                <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Thank you') }}</p>
+                <p class="text-sm" x-text="document.custom.thank_you"></p>
+            </div>
         </div>
-        <div class="flex-1 sm:text-end" x-show="document.custom.show_parties === false">
+        <div class="flex-1 sm:text-end" x-show="!isVisible('parties') && isVisible('signature')">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Signature') }}</p>
             <p class="text-sm font-medium" x-text="document.custom.signature_label"></p>
             <div class="{{ $t['sigLine'] }} mx-auto sm:ms-auto sm:me-0"></div>
@@ -199,7 +201,7 @@
     </div>
 
     {{-- SELLER / BUYER STAMPS --}}
-    <div class="mt-6 grid grid-cols-2 gap-10" x-show="document.custom.show_parties !== false">
+    <div class="mt-6 grid grid-cols-2 gap-10" x-show="isVisible('parties')">
         <template x-for="side in ['seller', 'buyer']" :key="side">
             <div class="min-w-0">
                 <p class="{{ $t['sectionTitle'] }} mb-1" x-text="document.custom[side + '_label']"></p>
@@ -215,7 +217,7 @@
     </div>
 
     {{-- FOOTER --}}
-    <div class="{{ $t['footer'] }}">
+    <div class="{{ $t['footer'] }}" x-show="isVisible('footer')">
         <p class="mx-auto max-w-xl text-center text-[11px]" x-text="document.custom.legal_footer"></p>
     </div>
 </div>

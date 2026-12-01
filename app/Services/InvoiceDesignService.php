@@ -33,6 +33,8 @@ class InvoiceDesignService
                 'custom.show_bank' => 'nullable|boolean',
                 'custom.show_status' => 'nullable|boolean',
                 'custom.show_parties' => 'nullable|boolean',
+                'custom.visible' => 'nullable|array',
+                'custom.visible.*' => 'boolean',
                 'custom.seller_label' => 'nullable|string|max:120',
                 'custom.buyer_label' => 'nullable|string|max:120',
                 'custom.seller_stamp' => 'nullable|string|max:500',

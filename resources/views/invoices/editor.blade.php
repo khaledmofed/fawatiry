@@ -100,6 +100,50 @@
                 </div>
             </div>
 
+            {{-- SHOW / HIDE SECTIONS --}}
+            @php
+                $visibilitySections = [
+                    'logo' => __('Logo'),
+                    'eyebrow' => __('Small label (above title)'),
+                    'title' => __('Main title'),
+                    'number' => __('Invoice number'),
+                    'status' => __('Status'),
+                    'from' => __('From (company)'),
+                    'details' => __('Invoice dates'),
+                    'bill_to' => __('Bill to (client)'),
+                    'items' => __('Items table'),
+                    'totals' => __('Totals'),
+                    'notes' => __('Notes'),
+                    'terms' => __('Terms'),
+                    'bank' => __('Bank details'),
+                    'thank_you' => __('Thank you message'),
+                    'parties' => __('Seller & Buyer stamps'),
+                    'signature' => __('Signature line (when Seller & Buyer is hidden)'),
+                    'stamps' => __('Free stamps on the page'),
+                    'footer' => __('Legal footer'),
+                ];
+            @endphp
+            <div class="border-b border-clay-hairline">
+                <button type="button" @click="sidebar.visibility = !sidebar.visibility"
+                    class="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-clay-ink hover:bg-slate-50">
+                    <span>{{ __('Show / hide on invoice') }}</span>
+                    <svg class="h-4 w-4 shrink-0 transition-transform duration-200" :class="sidebar.visibility ? 'rotate-180' : ''"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+                <div x-show="sidebar.visibility" class="grid grid-cols-1 gap-1 px-4 pb-4">
+                    @foreach ($visibilitySections as $key => $label)
+                        <label class="flex cursor-pointer items-center gap-2 rounded-clay px-2 py-1.5 text-sm text-clay-ink hover:bg-slate-50">
+                            <input type="checkbox" class="rounded border-clay-hairline"
+                                :checked="isVisible('{{ $key }}')"
+                                @change="setVisible('{{ $key }}', $event.target.checked)" />
+                            <span :class="isVisible('{{ $key }}') ? '' : 'text-clay-muted line-through'">{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
             {{-- LOGO --}}
             <div class="border-b border-clay-hairline">
                 <button type="button" @click="sidebar.logo = !sidebar.logo"
@@ -521,6 +565,7 @@
                         {{-- Stamps — draggable on the A4 preview --}}
                         <template x-for="st in stampsOnPage()" :key="st.id">
                             <div
+                                x-show="isVisible('stamps')"
                                 class="absolute z-[200] cursor-grab select-none touch-none rounded-sm"
                                 :class="stampDragging && selectedStampId === st.id
                                     ? 'ring-2 ring-teal-500 ring-offset-2 shadow-2xl'
