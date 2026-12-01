@@ -243,6 +243,7 @@ export function registerInvoiceEditor(Alpine) {
                             this.invoice.client_id === null
                                 ? null
                                 : parseInt(this.invoice.client_id, 10),
+                        invoice_number: String(this.invoice.number ?? ""),
                         status: this.invoice.status,
                         invoice_date: this.invoice.invoice_date,
                         due_date: this.invoice.due_date || null,
@@ -254,10 +255,19 @@ export function registerInvoiceEditor(Alpine) {
                     }),
                 });
                 const data = await res.json();
+                if (res.status === 422 && data.errors) {
+                    const first = Object.values(data.errors)[0];
+                    this.setStatus(Array.isArray(first) ? first[0] : this.strings.failed);
+                    return;
+                }
                 if (!data.ok) {
                     throw new Error("meta");
                 }
+                const typedNumber = this.invoice.number;
                 Object.assign(this.invoice, data.invoice);
+                if (String(typedNumber ?? "").trim() === String(data.invoice.number ?? "")) {
+                    this.invoice.number = typedNumber;
+                }
                 this.invoice.client_id =
                     this.invoice.client_id === null ||
                     this.invoice.client_id === undefined

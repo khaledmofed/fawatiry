@@ -18,7 +18,13 @@ class UpdateInvoiceEditorMetaRequest extends FormRequest
      */
     public function rules(): array
     {
+        $invoice = $this->route('invoice');
+
         return [
+            'invoice_number' => [
+                'sometimes', 'required', 'string', 'max:50',
+                Rule::unique('invoices', 'invoice_number')->ignore($invoice?->id),
+            ],
             'client_id' => ['nullable', 'exists:clients,id'],
             'status' => ['required', Rule::in(InvoiceStatus::values())],
             'invoice_date' => ['required', 'date'],
@@ -28,6 +34,24 @@ class UpdateInvoiceEditorMetaRequest extends FormRequest
             'terms' => ['nullable', 'string'],
             'shipping_total' => ['nullable', 'numeric', 'min:0'],
             'direction' => ['required', Rule::in(['ltr', 'rtl'])],
+        ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('invoice_number')) {
+            $this->merge(['invoice_number' => trim((string) $this->input('invoice_number'))]);
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'invoice_number.unique' => __('This invoice number is already used by another invoice.'),
+            'invoice_number.required' => __('Invoice number cannot be empty.'),
         ];
     }
 }

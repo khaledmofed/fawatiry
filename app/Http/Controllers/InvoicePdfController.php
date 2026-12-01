@@ -106,7 +106,7 @@ class InvoicePdfController extends Controller
 
         return response($pdf, 200, [
             'Content-Type'        => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="invoice-' . $invoice->invoice_number . '.pdf"',
+            'Content-Disposition' => 'attachment; filename="invoice-' . (preg_replace('/[^A-Za-z0-9._-]+/', '-', $invoice->invoice_number) ?: $invoice->id) . '.pdf"',
         ]);
     }
 

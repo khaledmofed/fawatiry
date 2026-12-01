@@ -198,8 +198,11 @@
                     </svg>
                 </button>
                 <div x-show="sidebar.invoice" class="space-y-3 px-4 pb-4">
-                    <div class="rounded-clay bg-slate-50 px-3 py-2 text-xs text-clay-muted">
-                        {{ __('Number') }}: <span class="font-mono font-semibold text-clay-ink" x-text="invoice.number"></span>
+                    <div>
+                        <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Invoice number') }}</label>
+                        <input type="text" maxlength="50" x-model="invoice.number" @input="queueMetaSave()"
+                            class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 font-mono text-sm font-semibold shadow-sm"
+                            placeholder="1001" />
                     </div>
                     <datalist id="invoice-title-suggestions">
                         <option value="Invoice"></option>

@@ -53,6 +53,35 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         ])->render();
     }
 
+    public function test_invoice_number_can_be_changed_from_the_editor_and_must_be_unique(): void
+    {
+        $invoice = $this->makeInvoice();
+        $other = Invoice::query()->create(array_merge($invoice->only([
+            'status', 'invoice_date', 'currency', 'tax_total', 'discount_total', 'shipping_total', 'subtotal', 'total', 'direction',
+        ]), ['invoice_number' => 'TAKEN-1']));
+        $payload = [
+            'status' => InvoiceStatus::Draft->value,
+            'invoice_date' => now()->toDateString(),
+            'currency' => 'GBP',
+            'direction' => 'ltr',
+        ];
+        $this->actingAs(User::factory()->create());
+
+        $this->patchJson(route('invoices.editor.meta', $invoice), $payload + ['invoice_number' => '  INV-2026/007 '])
+            ->assertOk()
+            ->assertJsonPath('invoice.number', 'INV-2026/007');
+        $this->assertSame('INV-2026/007', $invoice->fresh()->invoice_number);
+        $this->assertStringContainsString('INV-2026/007', $this->renderPdfHtml($invoice->fresh()));
+
+        // Keeping its own number is fine; taking another invoice's number is not.
+        $this->patchJson(route('invoices.editor.meta', $invoice), $payload + ['invoice_number' => 'INV-2026/007'])->assertOk();
+        $this->patchJson(route('invoices.editor.meta', $invoice), $payload + ['invoice_number' => $other->invoice_number])
+            ->assertStatus(422)->assertJsonValidationErrors('invoice_number');
+        $this->patchJson(route('invoices.editor.meta', $invoice), $payload + ['invoice_number' => ''])
+            ->assertStatus(422);
+        $this->assertSame('INV-2026/007', $invoice->fresh()->invoice_number);
+    }
+
     public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void
     {
         $this->actingAs(User::factory()->create())
