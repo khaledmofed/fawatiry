@@ -15,7 +15,9 @@ class UpdateInvoiceItemsRequest extends FormRequest
     {
         return [
             'items' => ['present', 'array'],
-            'items.*.id' => ['nullable', 'integer', 'exists:invoice_items,id'],
+            // Lines are replaced wholesale on save, so ids are informational only — a stale id
+            // (from a save that raced a previous one) must not reject the whole request.
+            'items.*.id' => ['nullable', 'integer'],
             'items.*.product_id' => ['nullable', 'integer', 'exists:products,id'],
             'items.*.name' => ['required', 'string', 'max:255'],
             'items.*.description' => ['nullable', 'string'],

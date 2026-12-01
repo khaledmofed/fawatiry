@@ -111,7 +111,7 @@
                 </tr>
             </thead>
             <tbody>
-                <template x-for="(row, idx) in items" :key="row.id ?? 'r-' + idx">
+                <template x-for="(row, idx) in items" :key="row._k">
                     <tr>
                         <td class="{{ $t['td'] }} tabular-nums" style="{{ $tdc }}" x-text="idx + 1"></td>
                         <td class="{{ $t['td'] }}" style="{{ $tdc }}">

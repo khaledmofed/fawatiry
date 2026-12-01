@@ -53,7 +53,10 @@ export function registerInvoiceEditor(Alpine) {
             this.templates = p.templates || [];
             this.company = { ...p.company };
             this.bankFields = p.bankFields || {};
-            this.items = JSON.parse(JSON.stringify(p.items || []));
+            this.items = JSON.parse(JSON.stringify(p.items || [])).map((r) => ({
+                ...r,
+                _k: this.nextRowKey(),
+            }));
             const rawDoc = p.document || {};
             const stamps = Array.isArray(rawDoc.stamps)
                 ? JSON.parse(JSON.stringify(rawDoc.stamps))
@@ -357,12 +360,25 @@ export function registerInvoiceEditor(Alpine) {
             }
         },
 
+        /** Stable client-side key for x-for (server ids change on every save). */
+        nextRowKey() {
+            this._rowKeySeq = (this._rowKeySeq || 0) + 1;
+            return "k" + this._rowKeySeq;
+        },
+
         queueItemsSave() {
             clearTimeout(this.itemsTimer);
             this.itemsTimer = setTimeout(() => this.flushItems(), 450);
         },
 
         async flushItems() {
+            // One save at a time: if one is in flight, re-run once it returns.
+            if (this.itemsSaving) {
+                this.itemsDirty = true;
+                return;
+            }
+            this.itemsSaving = true;
+            this.itemsDirty = false;
             this.setStatus(this.strings.saving);
             const payload = {
                 items: this.items.map((row) => ({
@@ -391,11 +407,23 @@ export function registerInvoiceEditor(Alpine) {
                 if (!data.ok) {
                     throw new Error("items");
                 }
-                this.items = data.items;
                 Object.assign(this.invoice, data.invoice);
+                // Keep the row objects (and focus) — only refresh server-owned fields,
+                // and only when nothing changed while the request was in flight.
+                if (!this.itemsDirty && data.items.length === this.items.length) {
+                    data.items.forEach((srv, i) => {
+                        this.items[i].id = srv.id;
+                        this.items[i].line_total = srv.line_total;
+                    });
+                }
                 this.setStatus(this.strings.saved);
             } catch (e) {
                 this.setStatus(this.strings.failed);
+            } finally {
+                this.itemsSaving = false;
+                if (this.itemsDirty) {
+                    this.flushItems();
+                }
             }
         },
 
@@ -457,6 +485,7 @@ export function registerInvoiceEditor(Alpine) {
 
         addBlankRow() {
             this.items.push({
+                _k: this.nextRowKey(),
                 id: null,
                 product_id: null,
                 name: "",
@@ -480,6 +509,7 @@ export function registerInvoiceEditor(Alpine) {
                 return;
             }
             this.items.push({
+                _k: this.nextRowKey(),
                 id: null,
                 product_id: p.id,
                 name: p.name,

@@ -100,6 +100,13 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         ]])->assertOk()
             ->assertJsonPath('invoice.tax_total', 0)
             ->assertJsonPath('invoice.total', 200);
+
+        // A save that raced a previous one carries ids that no longer exist — it must still apply.
+        $this->putJson(route('invoices.items.update', $invoice), ['items' => [
+            ['id' => 999999, 'name' => 'A', 'quantity' => 2, 'unit_price' => 100, 'tax_rate' => 10, 'discount' => ''],
+        ]])->assertOk()
+            ->assertJsonPath('invoice.tax_total', 20)
+            ->assertJsonPath('invoice.total', 220);
     }
 
     public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void

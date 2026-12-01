@@ -324,7 +324,7 @@
                             class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm"
                             placeholder="CTN" />
                     </div>
-                    <template x-for="(row, idx) in items" :key="row.id ?? 'new-' + idx">
+                    <template x-for="(row, idx) in items" :key="row._k">
                         <div class="rounded-xl border border-clay-hairline bg-slate-50/60 p-3">
                             <div class="mb-2 flex items-center justify-between">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-clay-muted"
