@@ -355,25 +355,48 @@
                 ],
             ];
         @endphp
+        @php
+            $boxH = max(\App\Support\InvoiceLayoutDocument::partyStampSize($custom, 'seller'), \App\Support\InvoiceLayoutDocument::partyStampSize($custom, 'buyer'));
+            $sideTd = fn ($first) => 'width:50%; padding:0; '.($first ? 'padding-inline-end' : 'padding-inline-start').':20px;';
+        @endphp
+        {{-- Two rows (head: title + name, foot: stamp + line) so both signature lines stay level. --}}
         <table width="100%" style="border-collapse:collapse; margin-top:18px; page-break-inside:avoid;">
             <tr>
                 @foreach($sides as $side => $party)
-                    <td style="width:50%; vertical-align:top; padding:0; {{ $loop->first ? 'padding-inline-end' : 'padding-inline-start' }}:20px;">
-                        <p class="{{ $t['sectionTitle'] }}" style="margin:0 0 4px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom[$side.'_label'] ?? '') }}</p>
-                        <p class="text-sm" style="margin:0; font-weight:600; min-height:1.25rem;">{{ \App\Support\InvoicePdfAssets::pdfPlain($party['name']) }}</p>
-                        @php
-                            $sz = \App\Support\InvoiceLayoutDocument::partyStampSize($custom, $side);
-                            $pos = \App\Support\InvoiceLayoutDocument::partyStampPos($custom, $side);
-                            $boxH = max(\App\Support\InvoiceLayoutDocument::partyStampSize($custom, 'seller'), \App\Support\InvoiceLayoutDocument::partyStampSize($custom, 'buyer'));
-                        @endphp
-                        <div style="height:{{ $boxH }}px; margin-top:6px; display:flex; align-items:flex-end; gap:6px; overflow:hidden;">
-                            <div style="flex:{{ $pos }} 1 0;"></div>
-                            @foreach($party['images'] as $src)
-                                <img src="{{ $src }}" alt="" style="flex-shrink:0; height:{{ $sz }}px; width:auto; max-width:{{ count($party['images']) > 1 ? '48%' : '100%' }}; object-fit:contain; object-position:bottom;" />
-                            @endforeach
-                            <div style="flex:{{ 100 - $pos }} 1 0;"></div>
-                        </div>
-                        <div style="border-top:1px solid currentColor; opacity:0.6; padding-top:3px; font-size:11px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['signature_label'] ?? '') }}</div>
+                    <td style="{{ $sideTd($loop->first) }} vertical-align:top;">
+                        @if($show($side))
+                            @if($show($side.'_title'))
+                                <p class="{{ $t['sectionTitle'] }}" style="margin:0 0 4px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom[$side.'_label'] ?? '') }}</p>
+                            @endif
+                            @if($show($side.'_name'))
+                                <p class="text-sm" style="margin:0; font-weight:600;">{{ \App\Support\InvoicePdfAssets::pdfPlain($party['name']) }}</p>
+                            @endif
+                        @endif
+                    </td>
+                @endforeach
+            </tr>
+            <tr>
+                @foreach($sides as $side => $party)
+                    <td style="{{ $sideTd($loop->first) }} vertical-align:bottom;">
+                        @if($show($side))
+                            @php
+                                $sz = \App\Support\InvoiceLayoutDocument::partyStampSize($custom, $side);
+                                $pos = \App\Support\InvoiceLayoutDocument::partyStampPos($custom, $side);
+                                $imgs = $show($side.'_stamp') ? $party['images'] : [];
+                            @endphp
+                            <div style="height:{{ $boxH }}px; margin-top:6px; display:flex; align-items:flex-end; gap:6px; overflow:hidden;">
+                                <div style="flex:{{ $pos }} 1 0;"></div>
+                                @foreach($imgs as $src)
+                                    <img src="{{ $src }}" alt="" style="flex-shrink:0; height:{{ $sz }}px; width:auto; max-width:{{ count($imgs) > 1 ? '48%' : '100%' }}; object-fit:contain; object-position:bottom;" />
+                                @endforeach
+                                <div style="flex:{{ 100 - $pos }} 1 0;"></div>
+                            </div>
+                            @if($show($side.'_line'))
+                                <div style="border-top:1px solid currentColor; opacity:0.6; padding-top:3px; font-size:11px;">{{ \App\Support\InvoicePdfAssets::pdfPlain($custom['signature_label'] ?? '') }}</div>
+                            @else
+                                <div style="border-top:1px solid transparent; padding-top:3px; font-size:11px;">&nbsp;</div>
+                            @endif
+                        @endif
                     </td>
                 @endforeach
             </tr>

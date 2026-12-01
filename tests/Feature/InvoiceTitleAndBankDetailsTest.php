@@ -130,6 +130,30 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         $this->assertStringContainsString('flex:70 1 0', $this->renderPdfHtml($invoice->fresh()));
     }
 
+    public function test_each_party_side_and_its_parts_can_be_hidden(): void
+    {
+        $invoice = $this->makeInvoice();
+        $this->actingAs(User::factory()->create());
+        $doc = InvoiceLayoutDocument::normalize(null, $invoice);
+        $doc['custom']['seller_label'] = 'SELLER-TITLE-X';
+        $doc['custom']['buyer_label'] = 'BUYER-TITLE-X';
+        $doc['custom']['signature_label'] = 'SIGN-LINE-X';
+
+        $doc['custom']['visible'] = ['seller_title' => false];
+        $this->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])->assertOk();
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertStringNotContainsString('SELLER-TITLE-X', $html);
+        $this->assertStringContainsString('BUYER-TITLE-X', $html);
+        $this->assertSame(2, substr_count($html, 'SIGN-LINE-X'));
+
+        $doc['custom']['visible'] = ['buyer' => false, 'seller_line' => false];
+        $this->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])->assertOk();
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertStringContainsString('SELLER-TITLE-X', $html);
+        $this->assertStringNotContainsString('BUYER-TITLE-X', $html);
+        $this->assertStringNotContainsString('SIGN-LINE-X', $html);
+    }
+
     public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void
     {
         $this->actingAs(User::factory()->create())

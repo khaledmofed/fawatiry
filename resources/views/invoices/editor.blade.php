@@ -491,6 +491,26 @@
                     </label>
                     <template x-for="side in ['seller', 'buyer']" :key="side">
                         <div class="space-y-2 rounded-clay border border-clay-hairline p-3">
+                            <label class="flex items-center gap-2 text-sm font-semibold text-clay-ink">
+                                <input type="checkbox" class="rounded border-clay-hairline"
+                                    :checked="isVisible(side)" @change="setVisible(side, $event.target.checked)" />
+                                <span x-text="side === 'seller' ? '{{ __('Show seller') }}' : '{{ __('Show buyer') }}'"></span>
+                            </label>
+                            <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-clay-ink" x-show="isVisible(side)">
+                                <template x-for="part in [
+                                    ['_title', '{{ __('Title') }}'],
+                                    ['_name', '{{ __('Name') }}'],
+                                    ['_stamp', '{{ __('Stamp / signature') }}'],
+                                    ['_line', '{{ __('Signature line') }}'],
+                                ]" :key="side + part[0]">
+                                    <label class="flex items-center gap-1.5">
+                                        <input type="checkbox" class="rounded border-clay-hairline"
+                                            :checked="isVisible(side + part[0])"
+                                            @change="setVisible(side + part[0], $event.target.checked)" />
+                                        <span x-text="part[1]"></span>
+                                    </label>
+                                </template>
+                            </div>
                             <label class="block text-xs font-medium text-clay-muted"
                                 x-text="side === 'seller' ? '{{ __('Seller title') }}' : '{{ __('Buyer title') }}'"></label>
                             <input type="text" maxlength="120" x-model="document.custom[side + '_label']" @input="queueDesignSave()"
