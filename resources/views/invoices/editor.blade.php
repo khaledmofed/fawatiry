@@ -337,6 +337,16 @@
                                         <input type="number" step="0.01" x-model.number="row.unit_price" @input="queueItemsSave()"
                                             class="block w-full rounded-clay border border-clay-hairline bg-white px-2.5 py-1.5 text-sm text-end shadow-sm" />
                                     </div>
+                                    <div>
+                                        <label class="mb-0.5 block text-[10px] font-medium text-clay-muted">{{ __('Tax %') }}</label>
+                                        <input type="number" step="0.01" min="0" max="100" x-model.number="row.tax_rate" @input="queueItemsSave()"
+                                            class="block w-full rounded-clay border border-clay-hairline bg-white px-2.5 py-1.5 text-sm text-end shadow-sm" />
+                                    </div>
+                                    <div>
+                                        <label class="mb-0.5 block text-[10px] font-medium text-clay-muted">{{ __('Discount') }}</label>
+                                        <input type="number" step="0.01" min="0" x-model.number="row.discount" @input="queueItemsSave()"
+                                            class="block w-full rounded-clay border border-clay-hairline bg-white px-2.5 py-1.5 text-sm text-end shadow-sm" />
+                                    </div>
                                 </div>
                                 <div class="flex justify-between text-xs">
                                     <span class="text-clay-muted">{{ __('Line total') }}</span>
@@ -368,6 +378,17 @@
 
                     {{-- Shipping + Grand Total --}}
                     <div class="rounded-xl border border-clay-hairline bg-white p-3 text-sm">
+                        <div class="flex items-center justify-between gap-2 pb-1">
+                            <span class="text-clay-muted">{{ __('Tax % (all lines)') }}</span>
+                            <input type="number" step="0.01" min="0" max="100"
+                                :value="invoiceTaxRate()" @change="setInvoiceTaxRate($event.target.value)"
+                                :placeholder="items.length ? '{{ __('mixed') }}' : '0'"
+                                class="w-28 rounded-clay border border-clay-hairline px-2 py-1 text-end text-sm tabular-nums shadow-sm" />
+                        </div>
+                        <div class="flex justify-between pb-2 text-xs text-clay-muted">
+                            <span x-text="strings.tax"></span>
+                            <span class="tabular-nums" x-text="formatMoney(invoice.tax_total)"></span>
+                        </div>
                         <div class="flex items-center justify-between gap-2 pb-2">
                             <span class="text-clay-muted" x-text="strings.shipping"></span>
                             <input type="number" step="0.01" x-model.number="invoice.shipping_total" @change="queueMetaSave()"

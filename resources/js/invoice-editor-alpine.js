@@ -149,6 +149,28 @@ export function registerInvoiceEditor(Alpine) {
             return Number(v || 0).toFixed(2);
         },
 
+        /** The tax % shared by every line, or "" when lines differ / there are no lines. */
+        invoiceTaxRate() {
+            if (!this.items.length) {
+                return "";
+            }
+            const first = Number(this.items[0].tax_rate) || 0;
+            return this.items.every((r) => (Number(r.tax_rate) || 0) === first)
+                ? first
+                : "";
+        },
+
+        setInvoiceTaxRate(value) {
+            if (value === "" || value === null) {
+                return;
+            }
+            const rate = Math.min(100, Math.max(0, Number(value) || 0));
+            this.items.forEach((r) => {
+                r.tax_rate = rate;
+            });
+            this.queueItemsSave();
+        },
+
         lineTotal(row) {
             const qty = Number(row.quantity) || 0;
             const price = Number(row.unit_price) || 0;

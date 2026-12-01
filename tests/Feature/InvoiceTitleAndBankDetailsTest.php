@@ -82,6 +82,26 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         $this->assertSame('INV-2026/007', $invoice->fresh()->invoice_number);
     }
 
+    public function test_tax_rate_and_discount_from_editor_drive_the_totals(): void
+    {
+        $invoice = $this->makeInvoice();
+        $this->actingAs(User::factory()->create());
+
+        $this->putJson(route('invoices.items.update', $invoice), ['items' => [
+            ['name' => 'A', 'quantity' => 2, 'unit_price' => 100, 'tax_rate' => 5, 'discount' => 20],
+            ['name' => 'B', 'quantity' => 1, 'unit_price' => 50, 'tax_rate' => 5, 'discount' => 0],
+        ]])->assertOk()
+            ->assertJsonPath('invoice.subtotal', 230)
+            ->assertJsonPath('invoice.tax_total', 11.5)
+            ->assertJsonPath('invoice.total', 241.5);
+
+        $this->putJson(route('invoices.items.update', $invoice), ['items' => [
+            ['name' => 'A', 'quantity' => 2, 'unit_price' => 100, 'tax_rate' => 0, 'discount' => 0],
+        ]])->assertOk()
+            ->assertJsonPath('invoice.tax_total', 0)
+            ->assertJsonPath('invoice.total', 200);
+    }
+
     public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void
     {
         $this->actingAs(User::factory()->create())
