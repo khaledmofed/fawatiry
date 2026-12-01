@@ -1,4 +1,4 @@
-FROM php:8.2-fpm-bullseye
+FROM php:8.2-fpm-bookworm
 
 # System dependencies + Google Chrome
 RUN apt-get update && apt-get install -y \
