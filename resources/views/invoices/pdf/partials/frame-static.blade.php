@@ -250,6 +250,28 @@
     @if($show('bank') && count($bankAccounts) > 0)
         <div style="margin-top:12px; page-break-inside:avoid;">
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bank details for payment') }}</p>
+            @if(count($bankAccounts) === 1)
+                {{-- One account: two label/value pairs per row to save height --}}
+                @php $only = $bankAccounts[0]; @endphp
+                <table width="100%" style="border-collapse:collapse; font-size:0.72rem; border:1px solid rgba(0,0,0,0.12); table-layout:fixed;">
+                    @if($only['label'] !== '')
+                        <tr style="border-bottom:1px solid rgba(0,0,0,0.12);">
+                            <td colspan="4" style="padding:5px 10px; text-align:{{ $cellLabel }}; font-weight:700;">{{ \App\Support\InvoicePdfAssets::pdfPlain($only['label']) }}</td>
+                        </tr>
+                    @endif
+                    @foreach(array_chunk($bankRows, 2, true) as $pair)
+                        <tr style="border-bottom:1px solid rgba(0,0,0,0.06);">
+                            @foreach($pair as $key => $label)
+                                <td style="width:14%; padding:3px 6px 3px 10px; text-align:{{ $cellLabel }}; white-space:nowrap; opacity:0.7; font-weight:500;">{{ $label }}</td>
+                                <td style="width:36%; padding:3px 10px 3px 4px; text-align:{{ $cellLabel }}; font-weight:600; word-break:break-all;">{{ \App\Support\InvoicePdfAssets::pdfPlain($only[$key]) }}</td>
+                            @endforeach
+                            @if(count($pair) === 1)
+                                <td style="width:14%;"></td><td style="width:36%;"></td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </table>
+            @else
             <table width="100%" style="border-collapse:collapse; font-size:0.72rem; border:1px solid rgba(0,0,0,0.12);">
                 @if($bankHasTitles)
                     <tr style="border-bottom:1px solid rgba(0,0,0,0.12);">
@@ -268,6 +290,7 @@
                     </tr>
                 @endforeach
             </table>
+            @endif
         </div>
     @endif
 

@@ -161,7 +161,20 @@
     {{-- BANK DETAILS --}}
     <div class="mt-6" x-show="showBank()">
         <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bank details for payment') }}</p>
-        <div class="overflow-x-auto rounded-lg border border-black/10">
+        {{-- One account: fields in two columns (label: value | label: value) to save height --}}
+        <div x-show="bankAccounts().length === 1" class="rounded-lg border border-black/10 text-xs">
+            <div x-show="bankAccounts()[0]?.label" class="border-b border-black/10 px-3 py-1.5 font-semibold" x-text="bankAccounts()[0]?.label"></div>
+            <div class="grid grid-cols-2">
+                <template x-for="row in bankRows()" :key="'one-' + row.key">
+                    <div class="flex min-w-0 gap-2 border-b border-black/5 px-3 py-1">
+                        <span class="w-20 shrink-0 font-medium opacity-70" x-text="row.label"></span>
+                        <span class="min-w-0 break-all font-semibold" x-text="bankAccounts()[0]?.[row.key] || ''"></span>
+                    </div>
+                </template>
+            </div>
+        </div>
+        {{-- Several accounts: one column per account --}}
+        <div x-show="bankAccounts().length > 1" class="overflow-x-auto rounded-lg border border-black/10">
             <table class="w-full border-collapse text-xs">
                 <thead x-show="bankAccounts().some(a => a.label)">
                     <tr class="border-b border-black/10">
