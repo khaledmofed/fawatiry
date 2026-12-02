@@ -129,6 +129,7 @@ class InvoiceEditorController extends Controller
                 'notes' => $invoice->notes,
                 'terms' => $invoice->terms,
                 'shipping_total' => (float) $invoice->shipping_total,
+                'extra_discount' => (float) $invoice->extra_discount,
                 'direction' => $invoice->direction,
                 'client_id' => $invoice->client_id,
                 'invoice_template_id' => $invoice->invoice_template_id,
@@ -240,6 +241,7 @@ class InvoiceEditorController extends Controller
                 'tax_total' => (float) $invoice->tax_total,
                 'discount_total' => (float) $invoice->discount_total,
                 'shipping_total' => (float) $invoice->shipping_total,
+                'extra_discount' => (float) $invoice->extra_discount,
                 'total' => (float) $invoice->total,
             ],
             'items' => $invoice->items->map(fn (InvoiceItem $i) => [
@@ -261,6 +263,12 @@ class InvoiceEditorController extends Controller
         $this->authorize('update', $invoice);
 
         $data = $request->validated();
+        // Empty money inputs mean 0 (the columns are not nullable).
+        foreach (['shipping_total', 'extra_discount'] as $money) {
+            if (array_key_exists($money, $data)) {
+                $data[$money] = $data[$money] ?? 0;
+            }
+        }
         $invoice->update($data);
         $this->calculationService->recalculate($invoice->fresh());
 
@@ -278,6 +286,7 @@ class InvoiceEditorController extends Controller
                 'notes' => $invoice->notes,
                 'terms' => $invoice->terms,
                 'shipping_total' => (float) $invoice->shipping_total,
+                'extra_discount' => (float) $invoice->extra_discount,
                 'direction' => $invoice->direction,
                 'client_id' => $invoice->client_id,
                 'invoice_template_id' => $invoice->invoice_template_id,

@@ -16,11 +16,16 @@ class InvoiceCalculationService
             $taxTotal = 0;
             $discountTotal = 0;
 
+            $net = 0;
             foreach ($invoice->items as $item) {
                 $line = $this->lineAmounts($item);
-                $subtotal += $line['net'];
+                // Subtotal is before any discount so the totals box reads
+                // Subtotal − Discount + Tax + Shipping = Total.
+                $gross = (float) $item->quantity * (float) $item->unit_price;
+                $subtotal += $gross;
+                $net += $line['net'];
                 $taxTotal += $line['tax'];
-                $discountTotal += $line['discount'];
+                $discountTotal += $gross - $line['net']; // discount actually applied (capped at the line amount)
 
                 if ((string) $item->line_total !== (string) $line['line_total']) {
                     $item->forceFill(['line_total' => $line['line_total']])->saveQuietly();
@@ -28,7 +33,10 @@ class InvoiceCalculationService
             }
 
             $shipping = (float) $invoice->shipping_total;
-            $total = $subtotal + $taxTotal + $shipping;
+            // Invoice-level discount, applied after tax (like shipping).
+            $extra = max(0, (float) $invoice->extra_discount);
+            $discountTotal += $extra;
+            $total = max(0, $net + $taxTotal + $shipping - $extra);
 
             $invoice->update([
                 'subtotal' => round($subtotal, 2),

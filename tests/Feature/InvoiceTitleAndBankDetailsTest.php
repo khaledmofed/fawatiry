@@ -91,9 +91,24 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
             ['name' => 'A', 'quantity' => 2, 'unit_price' => 100, 'tax_rate' => 5, 'discount' => 20],
             ['name' => 'B', 'quantity' => 1, 'unit_price' => 50, 'tax_rate' => 5, 'discount' => 0],
         ]])->assertOk()
-            ->assertJsonPath('invoice.subtotal', 230)
+            ->assertJsonPath('invoice.subtotal', 250)       // before discounts
+            ->assertJsonPath('invoice.discount_total', 20)
             ->assertJsonPath('invoice.tax_total', 11.5)
-            ->assertJsonPath('invoice.total', 241.5);
+            ->assertJsonPath('invoice.total', 241.5);       // 250 - 20 + 11.5
+
+        // Invoice-level discount from the totals box, on top of line discounts.
+        $this->patchJson(route('invoices.editor.meta', $invoice), [
+            'status' => InvoiceStatus::Draft->value,
+            'invoice_date' => now()->toDateString(),
+            'currency' => 'GBP',
+            'direction' => 'ltr',
+            'shipping_total' => null,
+            'extra_discount' => 41.5,
+        ])->assertOk()
+            ->assertJsonPath('invoice.extra_discount', 41.5)
+            ->assertJsonPath('invoice.discount_total', 61.5)
+            ->assertJsonPath('invoice.total', 200);
+        $invoice->update(['extra_discount' => 0]);
 
         $this->putJson(route('invoices.items.update', $invoice), ['items' => [
             ['name' => 'A', 'quantity' => 2, 'unit_price' => 100, 'tax_rate' => 0, 'discount' => 0],

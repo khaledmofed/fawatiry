@@ -433,6 +433,11 @@
                             <input type="number" step="0.01" x-model.number="invoice.shipping_total" @change="queueMetaSave()"
                                 class="w-28 rounded-clay border border-clay-hairline px-2 py-1 text-end text-sm tabular-nums shadow-sm" />
                         </div>
+                        <div class="flex items-center justify-between gap-2 pb-2">
+                            <span class="text-clay-muted" x-text="strings.discount"></span>
+                            <input type="number" step="0.01" min="0" x-model.number="invoice.extra_discount" @change="queueMetaSave()"
+                                class="w-28 rounded-clay border border-clay-hairline px-2 py-1 text-end text-sm tabular-nums shadow-sm" />
+                        </div>
                         <div class="flex justify-between border-t border-clay-hairline pt-2 font-semibold">
                             <span x-text="strings.grand"></span>
                             <span class="tabular-nums" x-text="invoice.currency + ' ' + formatMoney(invoice.total)"></span>

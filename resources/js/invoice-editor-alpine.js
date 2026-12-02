@@ -309,6 +309,7 @@ export function registerInvoiceEditor(Alpine) {
                         notes: this.invoice.notes,
                         terms: this.invoice.terms,
                         shipping_total: this.invoice.shipping_total,
+                        extra_discount: this.invoice.extra_discount,
                         direction: this.invoice.direction,
                     }),
                 });
