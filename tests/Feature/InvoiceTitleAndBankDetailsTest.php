@@ -183,6 +183,9 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/>\s*Tax\s*</', $html);
         $this->assertDoesNotMatchRegularExpression('/>\s*Subtotal\s*</', $html);
         $this->assertMatchesRegularExpression('/>\s*Total\s*</', $html);
+        // Zero discount/shipping still show while their switch is on.
+        $this->assertMatchesRegularExpression('/>\s*Discount\s*</', $html);
+        $this->assertMatchesRegularExpression('/>\s*Shipping\s*</', $html);
         $this->assertStringContainsString('OMEX TRADING CO', $html);
         $this->assertStringNotContainsString('hide-me@example.test', $html);
     }

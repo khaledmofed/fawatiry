@@ -452,9 +452,7 @@
                                         <span x-text="row[1]"></span>
                                     </label>
                                 </template>
-                            </div>
-                            <p class="mt-1 text-[11px] leading-snug text-clay-muted">{{ __('Discount and Shipping only appear when they are more than 0.') }}</p>
-                        </div>
+                            </div>                        </div>
                     </div>
                 </div>
             </div>

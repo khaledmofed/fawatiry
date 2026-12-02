@@ -221,13 +221,13 @@
                             <td style="padding:5px 0; text-align:{{ $cellValue }}; vertical-align:middle; font-variant-numeric:tabular-nums; font-weight:600;">{{ e(number_format((float) $invoice->tax_total, 2, '.', '')) }}</td>
                         </tr>
                         @endif
-                        @if($show('total_discount') && (float)$invoice->discount_total > 0)
+                        @if($show('total_discount'))
                         <tr>
                             <td style="padding:5px 0; opacity:0.7; text-align:{{ $cellLabel }}; vertical-align:middle;">{{ __('Discount') }}</td>
                             <td style="padding:5px 0; text-align:{{ $cellValue }}; vertical-align:middle; font-variant-numeric:tabular-nums; font-weight:600;">{{ e(number_format((float) $invoice->discount_total, 2, '.', '')) }}</td>
                         </tr>
                         @endif
-                        @if($show('total_shipping') && (float)$invoice->shipping_total > 0)
+                        @if($show('total_shipping'))
                         <tr>
                             <td style="padding:5px 0; opacity:0.7; text-align:{{ $cellLabel }}; vertical-align:middle;">{{ __('Shipping') }}</td>
                             <td style="padding:5px 0; text-align:{{ $cellValue }}; vertical-align:middle; font-variant-numeric:tabular-nums; font-weight:600;">{{ e(number_format((float) $invoice->shipping_total, 2, '.', '')) }}</td>
