@@ -154,6 +154,49 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
         $this->assertStringNotContainsString('SIGN-LINE-X', $html);
     }
 
+    public function test_apostrophes_are_not_double_escaped_in_pdf(): void
+    {
+        $invoice = $this->makeInvoice();
+        $client = \App\Models\Client::query()->create([
+            'name' => "O'Brien", 'company' => 'A & B Ltd', 'address' => "1 Queen's Road Central, Hong Kong",
+        ]);
+        $invoice->update(['client_id' => $client->id]);
+
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertStringNotContainsString('&amp;#039;', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+        $this->assertStringContainsString('1 Queen&#039;s Road Central, Hong Kong', $html);
+        $this->assertStringContainsString('A &amp; B Ltd', $html);
+    }
+
+    public function test_totals_rows_and_bill_to_fields_can_be_hidden(): void
+    {
+        $invoice = $this->makeInvoice();
+        $client = \App\Models\Client::query()->create(['company' => 'OMEX TRADING CO', 'email' => 'hide-me@example.test']);
+        $invoice->update(['client_id' => $client->id, 'subtotal' => 100, 'tax_total' => 0, 'total' => 100]);
+        $this->actingAs(User::factory()->create());
+        $doc = InvoiceLayoutDocument::normalize(null, $invoice);
+        $doc['custom']['visible'] = ['total_tax' => false, 'total_subtotal' => false, 'bill_email' => false];
+        $this->patchJson(route('invoices.design.update', $invoice), ['document' => $doc])->assertOk();
+
+        $html = $this->renderPdfHtml($invoice->fresh());
+        $this->assertDoesNotMatchRegularExpression('/>\s*Tax\s*</', $html);
+        $this->assertDoesNotMatchRegularExpression('/>\s*Subtotal\s*</', $html);
+        $this->assertMatchesRegularExpression('/>\s*Total\s*</', $html);
+        $this->assertStringContainsString('OMEX TRADING CO', $html);
+        $this->assertStringNotContainsString('hide-me@example.test', $html);
+    }
+
+    public function test_client_name_is_optional_when_company_is_given(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->post(route('clients.store'), ['company' => 'OMEX TRADING CO'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('clients', ['company' => 'OMEX TRADING CO', 'name' => null]);
+
+        $this->post(route('clients.store'), ['email' => 'x@example.test'])->assertSessionHasErrors(['name', 'company']);
+    }
+
     public function test_bank_accounts_are_saved_from_settings_and_empty_ones_dropped(): void
     {
         $this->actingAs(User::factory()->create())

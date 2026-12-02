@@ -15,7 +15,7 @@
                 <select id="client_id" name="client_id" class="clay-select">
                     <option value="">{{ __('None') }}</option>
                     @foreach ($clients as $c)
-                        <option value="{{ $c->id }}" @selected(old('client_id', $invoice->client_id) == $c->id)>{{ $c->name }}</option>
+                        <option value="{{ $c->id }}" @selected(old('client_id', $invoice->client_id) == $c->id)>{{ $c->display_name }}</option>
                     @endforeach
                 </select>
             </div>

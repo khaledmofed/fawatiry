@@ -56,7 +56,7 @@
                 </div>
                 <ul class="divide-y divide-clay-hairline/50">
                     @foreach ($recentClients as $client)
-                        <li class="px-6 py-3 text-sm font-medium text-clay-body-strong transition hover:bg-clay-surface-soft/50">{{ $client->name }}</li>
+                        <li class="px-6 py-3 text-sm font-medium text-clay-body-strong transition hover:bg-clay-surface-soft/50">{{ $client->display_name }}</li>
                     @endforeach
                 </ul>
             </x-clay.card>

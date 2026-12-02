@@ -5,7 +5,8 @@
 <div class="grid gap-6 sm:grid-cols-2">
     <div>
         <x-input-label for="name" :value="__('Name')" />
-        <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $client->name ?? '')" required autofocus />
+        <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $client->name ?? '')" autofocus />
+        <p class="mt-1 text-xs text-clay-muted">{{ __('Optional if a company is entered.') }}</p>
         <x-input-error class="mt-2" :messages="$errors->get('name')" />
     </div>
     <div>

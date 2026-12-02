@@ -24,7 +24,7 @@
                     <tbody class="divide-y divide-clay-hairline/60 bg-white/50 text-clay-body">
                         @forelse ($clients as $client)
                             <tr class="transition hover:bg-clay-surface-soft/60">
-                                <td class="px-6 py-4 font-semibold text-clay-ink">{{ $client->name }}</td>
+                                <td class="px-6 py-4 font-semibold text-clay-ink">{{ $client->display_name }}</td>
                                 <td class="px-6 py-4">{{ $client->company ?? '—' }}</td>
                                 <td class="px-6 py-4">{{ $client->email ?? '—' }}</td>
                                 <td class="px-6 py-4 text-end space-x-3">

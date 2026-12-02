@@ -80,11 +80,13 @@
             <p class="{{ $t['sectionTitle'] }} mb-2">{{ __('Bill to') }}</p>
             <template x-if="client">
                 <div class="space-y-1 text-sm">
-                    <p class="font-semibold" x-text="client.name"></p>
-                    <p class="opacity-80" x-show="client.company" x-text="client.company"></p>
-                    <p class="whitespace-pre-line opacity-80" x-show="client.address" x-text="client.address"></p>
-                    <p class="opacity-80" x-show="client.email" x-text="client.email"></p>
-                    <p class="opacity-80" x-show="client.phone" x-text="client.phone"></p>
+                    <p class="font-semibold" x-show="client.name && isVisible('bill_name')" x-text="client.name"></p>
+                    <p x-show="client.company && isVisible('bill_company')" x-text="client.company"
+                        :class="client.name && isVisible('bill_name') ? 'opacity-80' : 'font-semibold'"></p>
+                    <p class="whitespace-pre-line opacity-80" x-show="client.address && isVisible('bill_address')" x-text="client.address"></p>
+                    <p class="opacity-80" x-show="client.email && isVisible('bill_email')" x-text="client.email"></p>
+                    <p class="opacity-80" x-show="client.phone && isVisible('bill_phone')" x-text="client.phone"></p>
+                    <p class="text-xs opacity-75" x-show="client.vat_number && isVisible('bill_vat')" x-text="'{{ __('VAT') }}: ' + client.vat_number"></p>
                 </div>
             </template>
             <template x-if="!client">
@@ -134,23 +136,23 @@
     {{-- TOTALS --}}
     <div class="{{ $t['totalsBox'] }}" x-show="isVisible('totals')">
         <div class="{{ $t['totalsInner'] }}" style="{{ $pc['totalsStyle'] }}">
-            <div class="flex justify-between gap-4">
+            <div class="flex justify-between gap-4" x-show="isVisible('total_subtotal')">
                 <span class="opacity-70" x-text="strings.subtotal"></span>
                 <span class="tabular-nums font-medium" x-text="formatMoney(invoice.subtotal)"></span>
             </div>
-            <div class="flex justify-between gap-4">
+            <div class="flex justify-between gap-4" x-show="isVisible('total_tax')">
                 <span class="opacity-70" x-text="strings.tax"></span>
                 <span class="tabular-nums font-medium" x-text="formatMoney(invoice.tax_total)"></span>
             </div>
-            <div class="flex justify-between gap-4">
+            <div class="flex justify-between gap-4" x-show="isVisible('total_discount') && Number(invoice.discount_total) > 0">
                 <span class="opacity-70" x-text="strings.discount"></span>
                 <span class="tabular-nums font-medium" x-text="formatMoney(invoice.discount_total)"></span>
             </div>
-            <div class="flex justify-between gap-4">
+            <div class="flex justify-between gap-4" x-show="isVisible('total_shipping') && Number(invoice.shipping_total) > 0">
                 <span class="opacity-70" x-text="strings.shipping"></span>
                 <span class="tabular-nums font-medium" x-text="formatMoney(invoice.shipping_total)"></span>
             </div>
-            <div class="flex justify-between gap-4 {{ $t['grand'] }}" style="{{ $pc['grandStyle'] }}">
+            <div class="flex justify-between gap-4 {{ $t['grand'] }}" style="{{ $pc['grandStyle'] }}" x-show="isVisible('total_grand')">
                 <span x-text="strings.grand"></span>
                 <span class="tabular-nums" x-text="invoice.currency + ' ' + formatMoney(invoice.total)"></span>
             </div>

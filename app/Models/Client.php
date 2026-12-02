@@ -17,6 +17,12 @@ class Client extends Model
         'notes',
     ];
 
+    /** Name for lists and pickers — the company when no contact name is set. */
+    public function getDisplayNameAttribute(): string
+    {
+        return (string) ($this->name ?: $this->company ?: '—');
+    }
+
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);

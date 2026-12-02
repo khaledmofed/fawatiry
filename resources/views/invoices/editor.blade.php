@@ -259,7 +259,7 @@
                             class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm">
                             <option value="">{{ __('No client') }}</option>
                             <template x-for="c in clients" :key="c.id">
-                                <option :value="String(c.id)" x-text="c.name + (c.company ? ' — ' + c.company : '')"></option>
+                                <option :value="String(c.id)" x-text="[c.name, c.company].filter(Boolean).join(' — ') || '—'"></option>
                             </template>
                         </select>
                     </div>
@@ -289,6 +289,25 @@
                                 <label class="mb-1 block text-xs font-medium text-clay-muted">{{ __('Phone') }}</label>
                                 <input type="text" x-model="client.phone" @change="queueClientSave()"
                                     class="block w-full rounded-clay border border-clay-hairline bg-white px-3 py-2 text-sm shadow-sm" />
+                            </div>
+                            <div class="rounded-clay border border-clay-hairline p-3">
+                                <p class="mb-1 text-xs font-medium text-clay-muted">{{ __('Show in "Bill to"') }}</p>
+                                <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-clay-ink">
+                                    <template x-for="f in [
+                                        ['bill_name', '{{ __('Name') }}'],
+                                        ['bill_company', '{{ __('Company') }}'],
+                                        ['bill_address', '{{ __('Address') }}'],
+                                        ['bill_email', '{{ __('Email') }}'],
+                                        ['bill_phone', '{{ __('Phone') }}'],
+                                        ['bill_vat', '{{ __('VAT number') }}'],
+                                    ]" :key="f[0]">
+                                        <label class="flex items-center gap-1.5">
+                                            <input type="checkbox" class="rounded border-clay-hairline"
+                                                :checked="isVisible(f[0])" @change="setVisible(f[0], $event.target.checked)" />
+                                            <span x-text="f[1]"></span>
+                                        </label>
+                                    </template>
+                                </div>
                             </div>
                         </div>
                     </template>
@@ -354,7 +373,8 @@
                                     <div>
                                         <label class="mb-0.5 block text-[10px] font-medium text-clay-muted">{{ __('Tax %') }}</label>
                                         <input type="number" step="0.01" min="0" max="100" x-model.number="row.tax_rate" @input="queueItemsSave()"
-                                            class="block w-full rounded-clay border border-clay-hairline bg-white px-2.5 py-1.5 text-sm text-end shadow-sm" />
+                                            :disabled="!taxEnabled()"
+                                            class="block w-full rounded-clay border border-clay-hairline bg-white px-2.5 py-1.5 text-sm text-end shadow-sm disabled:opacity-40" />
                                     </div>
                                     <div>
                                         <label class="mb-0.5 block text-[10px] font-medium text-clay-muted">{{ __('Discount') }}</label>
@@ -392,7 +412,12 @@
 
                     {{-- Shipping + Grand Total --}}
                     <div class="rounded-xl border border-clay-hairline bg-white p-3 text-sm">
-                        <div class="flex items-center justify-between gap-2 pb-1">
+                        <label class="flex items-center gap-2 pb-2 text-sm font-medium text-clay-ink">
+                            <input type="checkbox" class="rounded border-clay-hairline"
+                                :checked="taxEnabled()" @change="setTaxEnabled($event.target.checked)" />
+                            {{ __('Apply & show tax (off = no tax)') }}
+                        </label>
+                        <div class="flex items-center justify-between gap-2 pb-1" x-show="taxEnabled()">
                             <span class="text-clay-muted">{{ __('Tax % (all lines)') }}</span>
                             <input type="number" step="0.01" min="0" max="100"
                                 :value="invoiceTaxRate()" @change="setInvoiceTaxRate($event.target.value)"
@@ -411,6 +436,24 @@
                         <div class="flex justify-between border-t border-clay-hairline pt-2 font-semibold">
                             <span x-text="strings.grand"></span>
                             <span class="tabular-nums" x-text="invoice.currency + ' ' + formatMoney(invoice.total)"></span>
+                        </div>
+                        <div class="mt-3 border-t border-clay-hairline pt-2">
+                            <p class="mb-1 text-xs font-medium text-clay-muted">{{ __('Show in totals box') }}</p>
+                            <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-clay-ink">
+                                <template x-for="row in [
+                                    ['total_subtotal', '{{ __('Subtotal') }}'],
+                                    ['total_discount', '{{ __('Discount') }}'],
+                                    ['total_shipping', '{{ __('Shipping') }}'],
+                                    ['total_grand', '{{ __('Total') }}'],
+                                ]" :key="row[0]">
+                                    <label class="flex items-center gap-1.5">
+                                        <input type="checkbox" class="rounded border-clay-hairline"
+                                            :checked="isVisible(row[0])" @change="setVisible(row[0], $event.target.checked)" />
+                                        <span x-text="row[1]"></span>
+                                    </label>
+                                </template>
+                            </div>
+                            <p class="mt-1 text-[11px] leading-snug text-clay-muted">{{ __('Discount and Shipping only appear when they are more than 0.') }}</p>
                         </div>
                     </div>
                 </div>

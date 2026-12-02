@@ -161,6 +161,30 @@ export function registerInvoiceEditor(Alpine) {
             return String(Math.round(n * 1000) / 1000);
         },
 
+        taxEnabled() {
+            return this.isVisible("total_tax");
+        },
+
+        /**
+         * Hiding tax also removes it: every line's rate goes to 0 (remembered in memory so
+         * turning tax back on in the same session restores the previous rates).
+         */
+        setTaxEnabled(on) {
+            this.items.forEach((r) => {
+                if (on) {
+                    if (r._taxBackup !== undefined) {
+                        r.tax_rate = r._taxBackup;
+                        delete r._taxBackup;
+                    }
+                } else {
+                    r._taxBackup = r.tax_rate;
+                    r.tax_rate = 0;
+                }
+            });
+            this.setVisible("total_tax", on);
+            this.queueItemsSave();
+        },
+
         /** The tax % shared by every line, or "" when lines differ / there are no lines. */
         invoiceTaxRate() {
             if (!this.items.length) {
@@ -516,7 +540,7 @@ export function registerInvoiceEditor(Alpine) {
                 description: null,
                 quantity: 1,
                 unit_price: p.price,
-                tax_rate: p.tax_rate ?? 0,
+                tax_rate: this.taxEnabled() ? (p.tax_rate ?? 0) : 0,
                 discount: 0,
                 line_total: 0,
             });
