@@ -22,6 +22,7 @@ class Invoice extends Model
         'discount_total',
         'shipping_total',
         'extra_discount',
+        'extra_discount_type',
         'subtotal',
         'total',
         'client_id',

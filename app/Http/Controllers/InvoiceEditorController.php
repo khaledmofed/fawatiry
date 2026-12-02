@@ -130,6 +130,7 @@ class InvoiceEditorController extends Controller
                 'terms' => $invoice->terms,
                 'shipping_total' => (float) $invoice->shipping_total,
                 'extra_discount' => (float) $invoice->extra_discount,
+                'extra_discount_type' => $invoice->extra_discount_type ?? 'amount',
                 'direction' => $invoice->direction,
                 'client_id' => $invoice->client_id,
                 'invoice_template_id' => $invoice->invoice_template_id,
@@ -242,6 +243,7 @@ class InvoiceEditorController extends Controller
                 'discount_total' => (float) $invoice->discount_total,
                 'shipping_total' => (float) $invoice->shipping_total,
                 'extra_discount' => (float) $invoice->extra_discount,
+                'extra_discount_type' => $invoice->extra_discount_type ?? 'amount',
                 'total' => (float) $invoice->total,
             ],
             'items' => $invoice->items->map(fn (InvoiceItem $i) => [
@@ -269,6 +271,9 @@ class InvoiceEditorController extends Controller
                 $data[$money] = $data[$money] ?? 0;
             }
         }
+        if (array_key_exists('extra_discount_type', $data)) {
+            $data['extra_discount_type'] = $data['extra_discount_type'] ?? 'amount';
+        }
         $invoice->update($data);
         $this->calculationService->recalculate($invoice->fresh());
 
@@ -287,6 +292,7 @@ class InvoiceEditorController extends Controller
                 'terms' => $invoice->terms,
                 'shipping_total' => (float) $invoice->shipping_total,
                 'extra_discount' => (float) $invoice->extra_discount,
+                'extra_discount_type' => $invoice->extra_discount_type ?? 'amount',
                 'direction' => $invoice->direction,
                 'client_id' => $invoice->client_id,
                 'invoice_template_id' => $invoice->invoice_template_id,

@@ -145,7 +145,7 @@
                 <span class="tabular-nums font-medium" x-text="formatMoney(invoice.tax_total)"></span>
             </div>
             <div class="flex justify-between gap-4" x-show="isVisible('total_discount')">
-                <span class="opacity-70" x-text="strings.discount"></span>
+                <span class="opacity-70" x-text="strings.discount + (invoice.extra_discount_type === 'percent' && Number(invoice.extra_discount) > 0 ? ' (' + Number(invoice.extra_discount) + '%)' : '')"></span>
                 <span class="tabular-nums font-medium" x-text="formatMoney(invoice.discount_total)"></span>
             </div>
             <div class="flex justify-between gap-4" x-show="isVisible('total_shipping')">

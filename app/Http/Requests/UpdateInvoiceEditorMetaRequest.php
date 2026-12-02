@@ -33,7 +33,11 @@ class UpdateInvoiceEditorMetaRequest extends FormRequest
             'notes' => ['nullable', 'string'],
             'terms' => ['nullable', 'string'],
             'shipping_total' => ['nullable', 'numeric', 'min:0'],
-            'extra_discount' => ['nullable', 'numeric', 'min:0'],
+            'extra_discount_type' => ['nullable', Rule::in(['amount', 'percent'])],
+            'extra_discount' => array_merge(
+                ['nullable', 'numeric', 'min:0'],
+                $this->input('extra_discount_type') === 'percent' ? ['max:100'] : []
+            ),
             'direction' => ['required', Rule::in(['ltr', 'rtl'])],
         ];
     }

@@ -108,7 +108,24 @@ class InvoiceTitleAndBankDetailsTest extends TestCase
             ->assertJsonPath('invoice.extra_discount', 41.5)
             ->assertJsonPath('invoice.discount_total', 61.5)
             ->assertJsonPath('invoice.total', 200);
-        $invoice->update(['extra_discount' => 0]);
+
+        // Percent: 10% of the subtotal after line discounts (230) = 23.
+        $meta = [
+            'status' => InvoiceStatus::Draft->value,
+            'invoice_date' => now()->toDateString(),
+            'currency' => 'GBP',
+            'direction' => 'ltr',
+        ];
+        $this->patchJson(route('invoices.editor.meta', $invoice), $meta + ['extra_discount' => 10, 'extra_discount_type' => 'percent'])
+            ->assertOk()
+            ->assertJsonPath('invoice.extra_discount_type', 'percent')
+            ->assertJsonPath('invoice.discount_total', 43)
+            ->assertJsonPath('invoice.total', 218.5); // 230 + 11.5 - 23
+        $this->assertStringContainsString('Discount (10%)', $this->renderPdfHtml($invoice->fresh()));
+        $this->patchJson(route('invoices.editor.meta', $invoice), $meta + ['extra_discount' => 150, 'extra_discount_type' => 'percent'])
+            ->assertStatus(422);
+
+        $invoice->update(['extra_discount' => 0, 'extra_discount_type' => 'amount']);
 
         $this->putJson(route('invoices.items.update', $invoice), ['items' => [
             ['name' => 'A', 'quantity' => 2, 'unit_price' => 100, 'tax_rate' => 0, 'discount' => 0],

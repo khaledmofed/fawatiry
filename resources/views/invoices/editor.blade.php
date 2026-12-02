@@ -435,8 +435,17 @@
                         </div>
                         <div class="flex items-center justify-between gap-2 pb-2">
                             <span class="text-clay-muted" x-text="strings.discount"></span>
-                            <input type="number" step="0.01" min="0" x-model.number="invoice.extra_discount" @change="queueMetaSave()"
-                                class="w-28 rounded-clay border border-clay-hairline px-2 py-1 text-end text-sm tabular-nums shadow-sm" />
+                            <div class="flex items-center gap-1">
+                                <input type="number" step="0.01" min="0"
+                                    :max="invoice.extra_discount_type === 'percent' ? 100 : null"
+                                    x-model.number="invoice.extra_discount" @change="queueMetaSave()"
+                                    class="w-20 rounded-clay border border-clay-hairline px-2 py-1 text-end text-sm tabular-nums shadow-sm" />
+                                <select x-model="invoice.extra_discount_type" @change="queueMetaSave()"
+                                    class="rounded-clay border border-clay-hairline bg-white py-1 pl-2 pr-7 text-sm shadow-sm">
+                                    <option value="amount" x-text="invoice.currency"></option>
+                                    <option value="percent">%</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="flex justify-between border-t border-clay-hairline pt-2 font-semibold">
                             <span x-text="strings.grand"></span>

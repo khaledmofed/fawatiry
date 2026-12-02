@@ -223,7 +223,7 @@
                         @endif
                         @if($show('total_discount'))
                         <tr>
-                            <td style="padding:5px 0; opacity:0.7; text-align:{{ $cellLabel }}; vertical-align:middle;">{{ __('Discount') }}</td>
+                            <td style="padding:5px 0; opacity:0.7; text-align:{{ $cellLabel }}; vertical-align:middle;">{{ __('Discount') }}@if($invoice->extra_discount_type === 'percent' && (float) $invoice->extra_discount > 0) ({{ rtrim(rtrim(number_format((float) $invoice->extra_discount, 2, '.', ''), '0'), '.') }}%)@endif</td>
                             <td style="padding:5px 0; text-align:{{ $cellValue }}; vertical-align:middle; font-variant-numeric:tabular-nums; font-weight:600;">{{ e(number_format((float) $invoice->discount_total, 2, '.', '')) }}</td>
                         </tr>
                         @endif

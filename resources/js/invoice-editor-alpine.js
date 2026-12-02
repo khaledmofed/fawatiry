@@ -310,6 +310,7 @@ export function registerInvoiceEditor(Alpine) {
                         terms: this.invoice.terms,
                         shipping_total: this.invoice.shipping_total,
                         extra_discount: this.invoice.extra_discount,
+                        extra_discount_type: this.invoice.extra_discount_type || "amount",
                         direction: this.invoice.direction,
                     }),
                 });

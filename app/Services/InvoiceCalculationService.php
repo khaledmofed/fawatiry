@@ -33,8 +33,9 @@ class InvoiceCalculationService
             }
 
             $shipping = (float) $invoice->shipping_total;
-            // Invoice-level discount, applied after tax (like shipping).
-            $extra = max(0, (float) $invoice->extra_discount);
+            // Invoice-level discount: a fixed amount, or a percent of the subtotal after line
+            // discounts. Subtracted after tax (like shipping).
+            $extra = $this->extraDiscountAmount($invoice, $net);
             $discountTotal += $extra;
             $total = max(0, $net + $taxTotal + $shipping - $extra);
 
@@ -45,6 +46,15 @@ class InvoiceCalculationService
                 'total' => round($total, 2),
             ]);
         });
+    }
+
+    public function extraDiscountAmount(Invoice $invoice, float $net): float
+    {
+        $value = max(0, (float) $invoice->extra_discount);
+
+        return $invoice->extra_discount_type === 'percent'
+            ? round($net * min(100, $value) / 100, 2)
+            : $value;
     }
 
     /**
